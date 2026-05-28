@@ -1,0 +1,26 @@
+{
+  "id": "FEAT-003",
+  "type": "feat",
+  "description": "Rebuild the header-drawer.liquid and header-actions.liquid snippets from scratch. These are the mobile drawer navigation and cart/account action components.",
+  "status": "completed",
+  "steps": [
+    "Rebuild snippets/header-drawer.liquid - Full mobile navigation drawer. Accepts linklist, class, data_header_drawer_type, block, section params. Contains: header-drawer web component with details/summary toggle, menu-drawer panel with close button, nav element with menu-font-styles and submenu-font-styles inline, two rendering paths based on linklist.levels (<3 vs 3+). For <3 levels: accordion mode (details/summary with accordion-custom-component), flat mode (links with child lists), simple links. For 3 levels: details-based submenu with forward caret, inner-submenu panel with back button + close button, nested accordion or flat child rendering. Featured content section for collections/products using resource-card snippet. Utility links section with localization (language-only form or drawer-localization-component with details submenu). Top-level featured content for collections or products. Backdrop div. Extensive stylesheet (500+ lines) covering: .menu-drawer fixed positioning with translateX animation, .menu-drawer__submenu slide-in, .menu-drawer__menu-item typography with font vars, .menu-drawer__featured-content horizontal scroll, drawer-localization styles, keyframe animations.",
+    "Rebuild snippets/header-actions.liquid - Cart icon, account button, and cart drawer. Accepts section, block, display_style, customer_account_menu params. Contains: cart-icon web component with SVG icon + cart-bubble render, account section with shopify-account component (signed-out avatar SVGs, account button fallback circle), cart drawer section (conditional on settings.cart_type=='drawer' and template.name!='cart') with cart-drawer-component web component containing: empty cart template, trigger button, dialog element with cart-items-component render (header with count bubble, scroll-hint content area, cart-summary). Non-drawer fallback: simple link to routes.cart_url. Live region for a11y. Script tags for cart-icon.js and header-actions.js. Stylesheet (400+ lines) covering: shopify-account CSS vars, .cart-drawer__dialog fixed with sidebar width, .cart-drawer__content flex layout, .cart-drawer__summary sticky bottom, header-actions flex with cart bubble positioning, radial gradient mask for cart icon badge, view-transition animations for cart drawer."
+  ],
+  "acceptance_criteria": [
+    "Both snippet files exist at correct paths under /projects/sandbox/Header-date28/2-Header/new1-premium-announcement-bar/snippets/",
+    "header-drawer.liquid handles both <3 level and 3-level menus with accordion and flat modes",
+    "header-drawer.liquid includes drawer-localization-component for country/language selector",
+    "header-drawer.liquid references header-drawer.js from assets",
+    "header-actions.liquid renders cart-icon, shopify-account, and cart-drawer-component",
+    "header-actions.liquid references cart-icon.js, cart-drawer.js, and header-actions.js from assets",
+    "header-actions.liquid has conditional cart drawer vs cart link based on settings.cart_type",
+    "Both files have comprehensive {% stylesheet %} blocks"
+  ],
+  "verification": [
+    "Check files exist: ls -la /projects/sandbox/Header-date28/2-Header/new1-premium-announcement-bar/snippets/{header-drawer,header-actions}.liquid",
+    "Verify references to JS assets exist: grep -l 'header-drawer.js\\|header-actions.js\\|cart-icon.js\\|cart-drawer.js' in the rebuilt files"
+  ],
+  "blocked_reason": null,
+  "findings": "Both snippet files rebuilt from scratch with clean formatting. header-drawer.liquid: 1404 lines with full mobile navigation drawer, <3 level and 3-level menu paths, accordion/flat modes, collection images, featured content, drawer-localization-component, backdrop, and 500+ line stylesheet. header-actions.liquid: 713 lines with cart-icon, shopify-account, cart-drawer-component (dialog with empty template, trigger button, cart items/summary), cart link fallback, live region, and 400+ line stylesheet. All Liquid tags verified balanced. All JS asset references confirmed. Python was used to write the files due to their large size."
+}
