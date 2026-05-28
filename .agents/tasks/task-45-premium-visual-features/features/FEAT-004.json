@@ -1,0 +1,31 @@
+{
+  "id": "FEAT-004",
+  "type": "feat",
+  "description": "BATCH 4+5 - Header Visual Polish + Search Premium: Add glassmorphism option, gradient border, highlighted menu item, full-screen search overlay, popular searches, and search expand animation",
+  "status": "pending",
+  "steps": [
+    "Feature 26 - Glassmorphism header option: In sections/header.liquid schema, add enable_glassmorphism checkbox setting. In the header CSS (inside {% stylesheet %} of header.liquid), add: .header--glassmorphism .header__row { backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); background-color: rgb(var(--color-background-rgb) / 0.7); } In the Liquid, add 'header--glassmorphism' class to the header-component when setting is enabled.",
+    "Feature 27 - Gradient border on header bottom: In sections/header.liquid schema, add enable_gradient_border checkbox and gradient_border_colors (text, default: '#ff0080, #7928ca, #ff0080'). Add CSS: .header--gradient-border .header__row--top::after { content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 2px; background: linear-gradient(90deg, var(--gradient-border-colors)); background-size: 200% 100%; animation: gradientBorderSlide 3s linear infinite; } @keyframes gradientBorderSlide { 0% { background-position: 0% 50%; } 100% { background-position: 200% 50%; } }. Add the class conditionally in Liquid.",
+    "Feature 29 - Highlighted/Featured menu item: In _header-menu.liquid schema, add highlighted_menu_handle (text) and highlight_color (color, default: accent color). In the Liquid capture children loop, check if link.handle matches the setting and add a class 'menu-list__link--highlighted'. Add CSS: .menu-list__link--highlighted .menu-list__link-title { color: var(--menu-highlight-color); font-weight: 600; }",
+    "Feature 30 - Full-screen search overlay: In snippets/search-modal.liquid, modify the dialog CSS to make it full viewport when a setting is enabled. Add CSS: .search-modal--fullscreen .search-modal__content { width: 100dvw; height: 100dvh; max-width: 100dvw; max-height: 100dvh; margin: 0; border-radius: 0; border: none; } .search-modal--fullscreen .predictive-search-form__content { max-height: calc(100dvh - 120px); } .search-modal--fullscreen predictive-search-component { height: 100%; align-items: flex-start; padding-top: 15vh; }. Add a class toggle based on section setting.",
+    "Feature 31 - Popular/trending searches: In sections/header.liquid schema, add popular_searches textarea setting. In search-modal.liquid, render popular search terms below the input: {% assign popular_terms = section.settings.popular_searches | split: newline %} {% if popular_terms.size > 0 %}<div class='search-popular'><span class='search-popular__title'>{{ 'content.popular_searches' | t }}</span><div class='search-popular__list'>{% for term in popular_terms %}<a href='{{ routes.search_url }}?q={{ term | url_encode }}' class='search-popular__term'>{{ term }}</a>{% endfor %}</div></div>{% endif %}. Add CSS styling.",
+    "Feature 32 - Search input expand animation: Add CSS in search-modal.liquid stylesheet: .search-input { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); } .search-input:focus { transform: scale(1.02); box-shadow: 0 4px 12px rgb(0 0 0 / 0.08); }"
+  ],
+  "acceptance_criteria": [
+    "sections/header.liquid schema has enable_glassmorphism, enable_gradient_border, gradient_border_colors, popular_searches settings",
+    "sections/header.liquid Liquid conditionally adds glassmorphism and gradient-border classes",
+    "CSS for glassmorphism uses backdrop-filter: blur(12px) with semi-transparent background",
+    "CSS for gradient border includes animated gradient keyframes",
+    "_header-menu.liquid has highlighted_menu_handle and highlight_color settings with corresponding Liquid/CSS",
+    "search-modal.liquid has full-screen mode CSS and popular searches rendering",
+    "Search input has expand animation on focus"
+  ],
+  "verification": [
+    "Verify sections/header.liquid schema JSON is valid",
+    "Verify _header-menu.liquid schema JSON is valid after adding highlight settings",
+    "Verify search-modal.liquid Liquid syntax is valid",
+    "Verify no unclosed Liquid tags in any modified file"
+  ],
+  "blocked_reason": null,
+  "findings": ""
+}

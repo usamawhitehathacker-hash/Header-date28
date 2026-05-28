@@ -106,7 +106,7 @@
         else
           assign span_class = 'mega-menu__column--span-' | append: column_span
         endif
-        echo '<li class="mega-menu__column ' | append: span_class | append: '">'
+        echo '<li class="mega-menu__column ' | append: span_class | append: '" style="--stagger-index: ' | append: column_count | append: ';">'
       endif
     %}
 

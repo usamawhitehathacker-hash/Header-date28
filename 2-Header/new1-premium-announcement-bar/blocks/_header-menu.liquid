@@ -105,6 +105,11 @@
             ref="menuitem"
           >
             <span class="menu-list__link-title">{{- link.title -}}</span>
+            {%- if link.links != blank -%}
+              <span class="menu-list__link-arrow">
+                <svg width="10" height="6" viewBox="0 0 10 6" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M1 1L5 5L9 1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </span>
+            {%- endif -%}
           </a>
           {%- if link.links != blank -%}
             <div class="menu-list__submenu{{ color_scheme_classes }}" ref="submenu[]">
@@ -832,6 +837,97 @@
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
     gap: var(--gap-xs);
+  }
+
+  /* ============================================
+     PREMIUM VISUAL ANIMATIONS - BATCH 1
+     ============================================ */
+
+  /* Feature 1: Bottom line slide-in on hover (enhanced) */
+  [data-hover-style="underline"] .menu-list__link-title::after {
+    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  [data-hover-style="underline"] .menu-list__link--active .menu-list__link-title::after {
+    transform: scaleX(1);
+  }
+
+  /* Feature 2: Arrow indicator rotation */
+  .menu-list__link-arrow {
+    display: inline-flex;
+    align-items: center;
+    transition: transform 0.3s ease;
+    margin-left: 4px;
+    font-size: 0;
+    line-height: 0;
+  }
+
+  .menu-list__link-arrow svg {
+    width: 10px;
+    height: 6px;
+  }
+
+  .menu-list__link[aria-expanded="true"] .menu-list__link-arrow {
+    transform: rotate(180deg);
+  }
+
+  /* Feature 3: Smooth color transition on all menu links */
+  .menu-list__link {
+    transition: color 0.3s ease, opacity 0.3s ease;
+  }
+
+  .menu-list__link-title {
+    transition: transform 0.2s ease, color 0.3s ease;
+  }
+
+  /* Feature 4: Staggered fade-in for mega menu columns */
+  .menu-list__list-item:has([aria-expanded="true"]) .mega-menu__column {
+    opacity: 0;
+    animation: megaMenuFadeIn 0.35s ease forwards;
+    animation-delay: calc(var(--stagger-index, 0) * 0.06s);
+  }
+
+  @keyframes megaMenuFadeIn {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  /* Feature 5: Menu item subtle lift on hover */
+  .menu-list__list-item:hover .menu-list__link-title {
+    transform: translateY(-1px);
+  }
+
+  /* Feature 6: Backdrop blur when mega menu is open */
+  .header__underlay-open {
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    transition: opacity 0.3s ease;
+  }
+
+  /* Feature 7: Smooth sibling fade transition */
+  .menu-list:where(:has(.menu-list__list-item:hover)) .menu-list__link,
+  .menu-list:where(:has(.menu-list__list-item:focus-within)) .menu-list__link {
+    transition: color 0.3s ease, opacity 0.3s ease;
+  }
+
+  /* Mega menu content stagger animation */
+  .menu-list__list-item:has([aria-expanded="true"]) .mega-menu__content {
+    opacity: 0;
+    animation: megaMenuFadeIn 0.4s ease forwards;
+    animation-delay: calc(var(--stagger-index, 0) * 0.06s + 0.15s);
+  }
+
+  /* Mega menu View All link stagger */
+  .menu-list__list-item:has([aria-expanded="true"]) .mega-menu__view-all {
+    opacity: 0;
+    animation: megaMenuFadeIn 0.3s ease forwards;
+    animation-delay: 0.3s;
   }
 {% endstylesheet %}
 

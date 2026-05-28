@@ -1,0 +1,32 @@
+{
+  "id": "FEAT-003",
+  "type": "feat",
+  "description": "BATCH 3 - Mobile Drawer Premium: Add spring animation, staggered entrance, logo, footer, drawer width/position controls, search bar, and overlay animations to snippets/header-drawer.liquid",
+  "status": "pending",
+  "steps": [
+    "Read snippets/header-drawer.liquid fully (all 1442 lines) to understand the complete structure",
+    "Feature 18 - Spring/elastic open animation: In the existing CSS (either in header-drawer.liquid's stylesheet or _header-menu.liquid), find the .menu-drawer transition and replace/enhance it with cubic-bezier(0.32, 0.72, 0, 1) for a spring-like feel. Add: .menu-drawer { transition: transform 0.4s cubic-bezier(0.32, 0.72, 0, 1); }",
+    "Feature 19 - Staggered menu item entrance: The drawer already sets --menu-drawer-animation-index on each <li>. Add CSS animation rules: .menu-drawer__animated-element { opacity: 0; transform: translateY(10px); animation: drawerItemSlideIn 0.3s ease forwards; animation-delay: calc(var(--menu-drawer-animation-index, 0) * 0.04s); } @keyframes drawerItemSlideIn { to { opacity: 1; transform: translateY(0); } } Only animate when .menu-open class is present on the details parent.",
+    "Feature 20 - Logo in drawer header: At the top of the drawer (inside .menu-drawer, before the close button or next to it), add: {% if settings.logo %}<div class='menu-drawer__logo'><img src='{{ settings.logo | image_url: width: 200 }}' alt='{{ shop.name | escape }}' class='menu-drawer__logo-image' loading='lazy' width='120' height='auto'></div>{% else %}<div class='menu-drawer__logo'><span class='menu-drawer__logo-text'>{{ shop.name }}</span></div>{% endif %}. Add CSS for the logo area.",
+    "Feature 21 - Footer section in drawer: After the </nav> closing tag in the drawer, add a footer section: <div class='menu-drawer__footer'>. Include social icons (link to settings.social_*_link), account link (if customer_accounts_enabled), and cart link. Add CSS styling for the footer at the bottom of the drawer.",
+    "Feature 22 - Drawer width control: Add drawer_width range setting (280-480, step 20) to _header-menu.liquid schema under the mobile_layout header. In the drawer element, output style='--drawer-width: {{ block_settings.drawer_width | default: 320 }}px;'. Add CSS: .menu-drawer { width: var(--drawer-width, 320px); max-width: 90vw; }",
+    "Feature 23 - Drawer position (left/right): Add drawer_position select setting (left/right) to _header-menu.liquid schema. Add a class to the drawer based on position. Add CSS: .menu-drawer--left { left: 0; transform: translateX(-100%); } .menu-drawer--right { right: 0; transform: translateX(100%); } .menu-open .menu-drawer--left, .menu-open .menu-drawer--right { transform: translateX(0); }",
+    "Feature 24 - Search bar inside drawer: Before the <nav> element in the drawer, add a search input: <div class='menu-drawer__search'><form action='{{ routes.search_url }}' method='get' role='search'><input type='search' name='q' placeholder='{{ \"actions.search\" | t }}' class='menu-drawer__search-input'><button type='submit' class='menu-drawer__search-button button-unstyled' aria-label='{{ \"accessibility.search\" | t }}'><span class='svg-wrapper'>{{ 'icon-search.svg' | inline_asset_content }}</span></button></form></div>. Add CSS styling.",
+    "Feature 25 - Overlay opacity animation: Add CSS for the drawer overlay/backdrop: .menu-drawer-container[open] > .menu-drawer + .menu-drawer__overlay, details.menu-open::after { opacity: 0; animation: drawerOverlayFadeIn 0.3s ease forwards; } @keyframes drawerOverlayFadeIn { to { opacity: 1; } }"
+  ],
+  "acceptance_criteria": [
+    "header-drawer.liquid contains a logo section at the top of the drawer",
+    "header-drawer.liquid contains a search input before the navigation",
+    "header-drawer.liquid contains a footer section with social links after the navigation",
+    "_header-menu.liquid schema has drawer_width (range 280-480, step 20) and drawer_position (select left/right) settings",
+    "CSS includes spring animation (cubic-bezier 0.32, 0.72, 0, 1), staggered entrance keyframes, and overlay fade animation",
+    "The drawer width uses --drawer-width CSS variable from the setting"
+  ],
+  "verification": [
+    "Verify header-drawer.liquid has valid Liquid syntax",
+    "Verify _header-menu.liquid schema JSON is valid after adding drawer settings",
+    "Verify drawer_width range: (480-280)/20 = 10 steps (valid, under 100)"
+  ],
+  "blocked_reason": null,
+  "findings": ""
+}
