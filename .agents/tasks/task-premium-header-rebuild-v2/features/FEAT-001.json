@@ -2,7 +2,7 @@
   "id": "FEAT-001",
   "type": "feat",
   "description": "Rebuild all 6 snippet files from scratch: header-row.liquid, menu-font-styles.liquid, submenu-font-styles.liquid, util-mega-menu-img-sizes-attr.liquid, overflow-list.liquid, mega-menu-list.liquid. These are the foundational building blocks used by the header blocks and sections.",
-  "status": "in_progress",
+  "status": "completed",
   "steps": [
     "Rebuild snippets/header-row.liquid - Three-column responsive grid layout with left/center/right positioning. Accepts row, order, settings, and captured HTML params (first, logo, menu, actions, localization, search, drawer_search). Uses liquid logic to distribute items based on settings[item_position] and settings[item_row]. Output 3 div.header__column elements.",
     "Rebuild snippets/menu-font-styles.liquid - Derives CSS variables for 1st level menu items from block settings. Accepts settings object and menu_type param. Outputs --menu-top-level-font-family, --menu-top-level-font-size-desktop, --menu-top-level-font-style, --menu-top-level-font-weight, --menu-top-level-font-case, --menu-top-level-font-size, --menu-top-level-font-line-height, --menu-top-level-font-color variables. Uses different sizes for drawer vs mega_menu types.",
@@ -26,5 +26,5 @@
     "Verify JSON-like structures in schema are valid"
   ],
   "blocked_reason": null,
-  "findings": ""
+  "findings": "All 6 snippet files rebuilt from scratch with clean formatting and full documentation. Liquid tag balance verified (if/endif, for/endfor, case/endcase all match). No build system needed for Shopify Liquid templates."
 }
