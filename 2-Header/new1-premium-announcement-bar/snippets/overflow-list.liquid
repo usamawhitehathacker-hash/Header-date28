@@ -1,0 +1,75 @@
+{%- doc -%}
+  Web Component wrapper that provides an overflow-aware list with declarative shadow DOM.
+  Uses shadowrootmode="open" to render a shadow root containing a stylesheet,
+  a slotted list with default/more/placeholder slots, and an overflow container.
+
+  @param {string} children - The content (list items) to render inside the component
+  @param {string} [class] - CSS class applied to the overflow-list element
+  @param {string} [attributes] - Additional attributes for the overflow-list element
+  @param {number} [minimum-items] - Minimum number of items to always show
+  @param {string} [ref] - Ref attribute for the overflow-list element
+  @param {string} [data-testid] - Test ID attribute for the overflow-list element
+  @param {string} [more-attributes] - Additional attributes for the "more" slot
+  @param {string} [more-button-attributes] - Additional attributes for the "more" button element
+{%- enddoc -%}
+
+<overflow-list
+  {% if ref %}
+    ref="{{ ref }}"
+  {% endif %}
+  {% if class %}
+    class="{{ class }}"
+  {% endif %}
+  {% if minimum-items %}
+    minimum-items="{{ minimum-items }}"
+  {% endif %}
+  {% if data-testid %}
+    data-testid="{{ data-testid }}"
+  {% endif %}
+  {% if attributes %}
+    {{ attributes }}
+  {% endif %}
+>
+  <template shadowrootmode="open">
+    {{ 'overflow-list.css' | asset_url | stylesheet_tag }}
+
+    <ul part="list">
+      <slot></slot>
+      <slot
+        name="more"
+        part="more"
+        hidden
+        {% if more-attributes %}
+          {{ more-attributes }}
+        {% endif %}
+      >
+        <li
+          part="more"
+        >
+          <button
+            class="button"
+            type="button"
+            tabindex="0"
+            {% if more-button-attributes %}
+              {{ more-button-attributes }}
+            {% endif %}
+          >
+            {{ 'actions.more' | t }}
+          </button>
+        </li>
+      </slot>
+      <li
+        part="placeholder"
+        hidden
+      ></li>
+    </ul>
+
+    <div part="overflow">
+      <ul part="overflow-list">
+        <slot name="overflow"></slot>
+      </ul>
+    </div>
+  </template>
+
+  {{ children }}
+</overflow-list>

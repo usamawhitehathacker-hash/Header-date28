@@ -1,0 +1,25 @@
+{
+  "project_type": "Shopify theme (Liquid + CSS + JS modules)",
+  "language": "Liquid/CSS/JavaScript",
+  "build_system": "Shopify theme - no build step, files are directly deployable",
+  "test_framework": "No automated tests - visual Shopify theme",
+  "build_command": "N/A - Shopify theme files are directly used",
+  "test_command": "N/A - visual inspection",
+  "verification_instructions": "Verify Liquid syntax is valid (no unclosed tags), CSS compiles within {% stylesheet %} blocks, JS is valid ES module syntax, schema JSON is valid",
+  "snapshot_or_generated_files": null,
+  "setup_instructions": "No setup needed - edit files directly in the theme folder",
+  "environment_constraints": "No build tools needed. All CSS goes in {% stylesheet %} blocks. All JS as type=module. Schema JSON must follow Shopify conventions: (max-min)/step <= 100 for ranges.",
+  "contribution_requirements": "Preserve existing functionality. Use block.shopify_attributes on root elements. No hardcoded text - use translation keys or settings. CSS in existing {% stylesheet %} blocks.",
+  "key_patterns": "CSS uses custom properties (--var-name). Liquid uses {% liquid %} for logic. Menu items use overflow-list component. Mega menu renders via mega-menu-list.liquid snippet. Drawer uses header-drawer.liquid snippet. Search uses search-modal.liquid snippet with dialog-component. Schema settings use visible_if for conditional display.",
+  "relevant_files": [
+    "blocks/_header-menu.liquid",
+    "snippets/mega-menu-list.liquid",
+    "snippets/header-drawer.liquid",
+    "snippets/search-modal.liquid",
+    "sections/header.liquid",
+    "blocks/_mega-menu-promo.liquid",
+    "assets/header-menu.js",
+    "assets/header-drawer.js"
+  ],
+  "directory_structure": "/projects/sandbox/Header-date28/2-Header/new1-premium-announcement-bar/ contains: assets/ (JS/CSS/SVGs), blocks/ (Liquid block files), sections/ (section files), snippets/ (reusable snippet files), config/, layout/, locales/, templates/"
+}

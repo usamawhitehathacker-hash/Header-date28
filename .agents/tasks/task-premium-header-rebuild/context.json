@@ -1,0 +1,41 @@
+{
+  "project_type": "Shopify 2.0 Theme (Horizon v3.5.1) - Header system rebuild",
+  "language": "Liquid (Shopify template language) with scoped CSS and ES Module JavaScript",
+  "build_system": "No build system - Shopify theme files are deployed directly. Files are Liquid templates with inline CSS/JS.",
+  "test_framework": "No automated tests - verification is structural (valid Liquid syntax, valid JSON schemas, file existence)",
+  "build_command": "N/A - Shopify theme, no build step required",
+  "test_command": "N/A - validate file structure and JSON schema validity manually",
+  "verification_instructions": "1. Verify all output files exist in correct directories. 2. Validate JSON in schema blocks is well-formed. 3. Confirm header-group.json references correct section types. 4. Check that all render/content_for references point to existing files.",
+  "snapshot_or_generated_files": null,
+  "setup_instructions": "No setup needed - this is a file-generation task. Source files are at /projects/sandbox/Header-date28/2-Header/new1-premium-announcement-bar/",
+  "environment_constraints": "No network needed. This is a pure file copy/rebuild task. No Shopify CLI available. Output goes to /projects/sandbox/Header-date28/ in standard Shopify theme directory structure (sections/, snippets/, blocks/).",
+  "contribution_requirements": "Files must be production-ready Shopify Liquid. JSON schemas must be valid. Range settings must follow (max-min)/step <= 100 rule. All blocks must have {{ block.shopify_attributes }} on root element. Translations use {{ 'key' | t }} format.",
+  "key_patterns": [
+    "Web Components (Custom Elements) with ES Modules - e.g., <header-component>, <header-menu>, <header-drawer>, <cart-drawer-component>",
+    "CSS scoped using {% stylesheet %} tags inline in section/block files",
+    "JS loaded via <script type='module' src='...'> - already exists in assets/, NOT to be recreated",
+    "Blocks prefixed with _ are private blocks (only usable in specific sections)",
+    "content_for 'block' syntax for static blocks in Horizon",
+    "{% doc %} / {%- doc -%} tags for documentation at top of snippets",
+    "ref= attributes for component internal references",
+    "on:click, on:focus, on:blur, on:pointerenter, on:pointerleave for event binding",
+    "Color scheme settings use color_scheme type with .settings.background.rgb access pattern",
+    "overflow-list web component with shadow DOM for 'More' menu functionality",
+    "Section Rendering API detection via section.index == blank for eager loading"
+  ],
+  "relevant_files": [
+    "sections/header-group.json",
+    "sections/header.liquid",
+    "blocks/_header-logo.liquid",
+    "blocks/_header-menu.liquid",
+    "snippets/header-row.liquid",
+    "snippets/header-actions.liquid",
+    "snippets/header-drawer.liquid",
+    "snippets/mega-menu-list.liquid",
+    "snippets/overflow-list.liquid",
+    "snippets/menu-font-styles.liquid",
+    "snippets/submenu-font-styles.liquid",
+    "snippets/util-mega-menu-img-sizes-attr.liquid"
+  ],
+  "directory_structure": "Output structure: /projects/sandbox/Header-date28/sections/ (header.liquid, header-group.json), /projects/sandbox/Header-date28/snippets/ (header-row.liquid, header-actions.liquid, header-drawer.liquid, mega-menu-list.liquid, overflow-list.liquid, menu-font-styles.liquid, submenu-font-styles.liquid, util-mega-menu-img-sizes-attr.liquid), /projects/sandbox/Header-date28/blocks/ (_header-logo.liquid, _header-menu.liquid)"
+}

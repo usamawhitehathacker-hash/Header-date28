@@ -1,0 +1,114 @@
+{% doc %}
+  Renders a responsive header row with three columns (left, center, right).
+  Distributes header elements into columns based on their configured position and row settings.
+
+  @param {string} row - The row identifier ('top' or 'bottom')
+  @param {string} order - Comma-separated list of item names defining element order
+  @param {object} settings - Section settings object with position/row config for each item
+  @param {string} [first] - Captured HTML for the first element (e.g., drawer trigger on top row)
+  @param {string} [logo] - Captured HTML for the logo element
+  @param {string} [menu] - Captured HTML for the navigation menu
+  @param {string} [menu_left] - Captured HTML for the left half of split navigation
+  @param {string} [menu_right] - Captured HTML for the right half of split navigation
+  @param {string} [actions] - Captured HTML for header action buttons (cart, account, etc.)
+  @param {string} [localization] - Captured HTML for language/country selector
+  @param {string} [search] - Captured HTML for the search input
+  @param {string} [drawer_search] - Captured HTML for the drawer-based search
+{% enddoc %}
+
+{%- liquid
+  # Split the comma-separated order string into an array
+  assign order = order | split: ','
+
+  # Initialize column content trackers
+  assign left = ''
+  assign center = ''
+  assign right = ''
+
+  # If 'first' content is provided, prepend it to the left column
+  if first != blank
+    assign left = 'first '
+  endif
+
+  # Distribute each item to its configured column based on settings
+  for item in order
+    assign column_key = item | append: '_position'
+    assign row_key = item | append: '_row'
+    assign item_row = settings[row_key] | default: 'top'
+    assign item_column = settings[column_key] | default: 'left'
+
+    # Actions are always forced to the right column
+    case item
+      when 'actions'
+        assign item_column = 'right'
+      when 'menu_left'
+        assign item_column = 'left'
+      when 'menu_right'
+        assign item_column = 'right'
+    endcase
+
+    # Only include items that belong to this row
+    if item_row == row
+      case item_column
+        when 'left'
+          assign left = left | append: item | append: ' '
+        when 'center'
+          assign center = center | append: item | append: ' '
+        else
+          assign right = right | append: item | append: ' '
+      endcase
+    endif
+  endfor
+
+  # Define columns for iteration
+  assign columns = 'left,center,right' | split: ','
+-%}
+
+{%- for column in columns -%}
+  {%- comment -%} Resolve which items belong to this column {%- endcomment -%}
+  {%- capture items_for_column -%}
+    {% case column %}
+      {% when 'left' %}
+        {{ left }}
+      {% when 'center' %}
+        {{ center }}
+      {% else %}
+        {{ right }}
+    {% endcase %}
+  {%- endcapture -%}
+
+  {%- assign items_array = items_for_column | strip | split: ' ' | compact -%}
+
+  {%- comment -%} Only render the column div if it has content {%- endcomment -%}
+  {%- if items_array.size > 0 -%}
+    <div
+      class="header__column header__column--{{ column }}"
+      data-testid="header-{{ row }}-{{ column }}"
+    >
+      {% for key in items_array %}
+        {% unless key == blank %}
+          {% case key %}
+            {% when 'first' %}
+              {{ first }}
+            {% when 'logo' %}
+              {{ logo }}
+            {% when 'menu' %}
+              {{ menu }}
+            {% when 'menu_left' %}
+              {{ menu_left }}
+            {% when 'menu_right' %}
+              {{ menu_right }}
+            {% when 'localization' %}
+              {{ localization }}
+            {% when 'search' %}
+              {{ search }}
+            {% when 'drawer_search' %}
+              {{ drawer_search }}
+            {% when 'actions' %}
+              {{ actions }}
+          {% endcase %}
+        {% endunless %}
+      {% endfor %}
+    </div>
+  {%- endif -%}
+{%- endfor -%}

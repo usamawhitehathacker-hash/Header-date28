@@ -1,0 +1,34 @@
+{
+  "id": "FEAT-001",
+  "type": "feat",
+  "description": "Add high-priority features 1-4: Menu hover effects, submenu link hover underline, mega menu promo banner block, and split navigation layout. These modify blocks/_header-menu.liquid, snippets/mega-menu-list.liquid, snippets/header-row.liquid, and sections/header.liquid schema.",
+  "status": "completed",
+  "steps": [
+    "Step 1 - Menu Hover Effect (Feature #1): In blocks/_header-menu.liquid, add a new schema setting 'menu_hover_style' (select) with options: none, underline, highlight, fade. Default: none. Add CSS in the existing {% stylesheet %} block for each hover style: 'underline' adds a pseudo-element sliding from left on hover with transform scaleX transition; 'highlight' adds a subtle background color on hover; 'fade' reduces opacity of non-hovered items (already partially exists). Apply the hover style via a CSS class on the menu-list element based on block_settings.menu_hover_style. Add a data attribute like data-hover-style to header-menu element.",
+    "Step 2 - Submenu Link Hover Underline (Feature #2): In blocks/_header-menu.liquid's {% stylesheet %}, add CSS for .mega-menu__link that applies a smooth underline on hover using text-decoration with transition, or a pseudo-element ::after with scaleX transform. The underline should slide in from left with 0.3s ease transition.",
+    "Step 3 - Mega Menu Promo Banner (Feature #3): Create a new file blocks/_mega-menu-promo.liquid with a block type schema that includes settings for: image (image_picker), heading (text), description (textarea), button_text (text), button_link (url), and color_scheme (color_scheme). The block renders a promotional card with the image, text overlay, and CTA button. Style it within a {% stylesheet %} block. In snippets/mega-menu-list.liquid, after the featured content rendering (after the {% endcase %} at the bottom), add logic to render any _mega-menu-promo blocks that exist using content_for_index to check for promo blocks, or pass promo content as a parameter. Use block.shopify_attributes on the root element.",
+    "Step 4 - Split Navigation (Feature #4): In sections/header.liquid schema, add a new select setting 'menu_layout' with options: default, split. Default: default. In the liquid logic at the top of sections/header.liquid, when menu_layout == 'split' and logo_position == 'center', split the menu capture into two halves (menu_left and menu_right) by modifying the order variable to place menu items on both sides of logo. In snippets/header-row.liquid, add handling for 'menu_left' and 'menu_right' keys in the order array, rendering them in the left and right columns respectively. Add CSS for the split layout ensuring both halves are visually balanced.",
+    "Step 5 - Add translation keys: In locales/en.default.schema.json, add keys for: settings.menu_hover_style ('Hover effect'), settings.menu_layout ('Menu layout'), options.split ('Split'), options.underline ('Underline'), options.highlight ('Highlight'), options.fade ('Fade'). Also add any new content headers needed."
+  ],
+  "acceptance_criteria": [
+    "blocks/_header-menu.liquid has a 'menu_hover_style' select setting in its schema with options none/underline/highlight/fade",
+    "CSS for underline hover animates a pseudo-element with transform: scaleX() from 0 to 1",
+    "CSS for submenu child links (.mega-menu__link) has a hover underline with CSS transition",
+    "blocks/_mega-menu-promo.liquid exists with proper schema (image_picker, text, url, color_scheme) and block.shopify_attributes on root",
+    "sections/header.liquid has 'menu_layout' setting with default/split options",
+    "snippets/header-row.liquid handles menu_left and menu_right keys",
+    "en.default.schema.json has the new translation keys",
+    "All range settings satisfy (max-min)/step <= 100 constraint"
+  ],
+  "verification": [
+    "Run: grep -n 'menu_hover_style' blocks/_header-menu.liquid to confirm setting exists",
+    "Run: grep -n 'scaleX' blocks/_header-menu.liquid to confirm underline animation CSS",
+    "Run: grep -n 'mega-menu__link' blocks/_header-menu.liquid to confirm submenu hover underline",
+    "Run: test -f blocks/_mega-menu-promo.liquid && echo 'promo block exists'",
+    "Run: grep -n 'menu_layout' sections/header.liquid to confirm split nav setting",
+    "Run: grep -n 'menu_left\\|menu_right' snippets/header-row.liquid to confirm split handling",
+    "Verify JSON schema blocks are valid by checking opening/closing braces match"
+  ],
+  "blocked_reason": null,
+  "findings": "All schema JSON validated correctly. The en.default.schema.json file uses JSONC format with both block comments and line comments. Translation keys for the new settings (menu_hover_style, menu_layout) and options (fade, highlight, split) were added alphabetically. The promo block uses promo_content parameter passed from parent to mega-menu-list.liquid."
+}

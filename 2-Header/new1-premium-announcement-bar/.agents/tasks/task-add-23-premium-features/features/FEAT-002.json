@@ -1,0 +1,31 @@
+{
+  "id": "FEAT-002",
+  "type": "feat",
+  "description": "Add high-priority features 5-8: Utility bar (top bar), wishlist icon, social media icons, and phone/contact in header. These modify sections/header.liquid, snippets/header-actions.liquid, and add new translation keys.",
+  "status": "completed",
+  "steps": [
+    "Step 1 - Utility Bar / Top Bar (Feature #5): In sections/header.liquid, add a new section of settings under a 'Utility bar' header with: enable_utility_bar (checkbox, default false), utility_phone (text), utility_email (text), utility_text (textarea for custom text), utility_bar_color_scheme (color_scheme). Before the header-component element, render a utility bar div (conditionally shown when enable_utility_bar is true) that displays phone, email, and custom text. Add social icons rendering if social settings are enabled. Style it with compact padding in the {% stylesheet %} block. The utility bar should be visually distinct from the announcement bar - it is informational, not promotional. Use a class like 'header-utility-bar'.",
+    "Step 2 - Wishlist Icon (Feature #6): In snippets/header-actions.liquid, before the cart icon section, add a wishlist heart icon link. Add schema settings in sections/header.liquid: show_wishlist (checkbox, default false), wishlist_link (url, default '/pages/wishlist'). Pass these through to header-actions via the render call. The heart icon SVG should be an inline SVG (path data for a heart outline). Wrap it in a link element pointing to the wishlist URL. Only render when show_wishlist is true. Add translation key for accessibility label.",
+    "Step 3 - Social Media Icons (Feature #7): In snippets/header-actions.liquid (or in the utility bar from Step 1), add social media icons. Add settings in sections/header.liquid: show_social_icons (checkbox, default false), social_position (select: utility_bar/header_actions, default utility_bar). For each platform (instagram, facebook, tiktok, twitter, youtube, pinterest), use the global theme settings social URLs (settings.social_*_link) that already exist in Shopify themes. Render SVG icons for each enabled platform. Only show icons where the URL is not blank.",
+    "Step 4 - Phone/Contact in Header (Feature #8): This is partially covered by the utility bar in Step 1. Add additional settings: show_phone_in_header (checkbox), header_phone_number (text), header_email (text). If the utility bar is disabled but these are enabled, show the phone/email inline in the header top row (in the left column). Add a phone SVG icon and email/envelope SVG icon. Link the phone number with tel: and email with mailto:.",
+    "Step 5 - Add translation keys: In locales/en.default.schema.json and en.default.json, add keys for: content.utility_bar ('Utility bar'), settings.enable_utility_bar ('Enable utility bar'), settings.utility_phone ('Phone number'), settings.utility_email ('Email address'), settings.utility_text ('Custom text'), settings.show_wishlist ('Show wishlist'), settings.wishlist_link ('Wishlist page'), settings.show_social_icons ('Show social icons'), settings.social_position ('Social icons position'), accessibility.wishlist ('Wishlist'), settings.show_phone_in_header ('Show phone in header'), settings.header_phone_number ('Phone number'), settings.header_email ('Email')."
+  ],
+  "acceptance_criteria": [
+    "sections/header.liquid has utility bar settings (enable_utility_bar, utility_phone, utility_email, utility_text)",
+    "A utility bar div renders before header-component when enable_utility_bar is true",
+    "snippets/header-actions.liquid renders a heart SVG icon linking to wishlist page when show_wishlist is true",
+    "Social media icons render from global settings.social_*_link URLs with appropriate SVGs",
+    "Phone/email display with tel:/mailto: links when configured",
+    "All new text uses translation keys (t:settings.* or t:content.*)",
+    "block.shopify_attributes used where applicable"
+  ],
+  "verification": [
+    "Run: grep -n 'utility-bar\\|utility_bar' sections/header.liquid to confirm utility bar implementation",
+    "Run: grep -n 'wishlist' snippets/header-actions.liquid to confirm wishlist icon",
+    "Run: grep -n 'social' sections/header.liquid to confirm social icons settings",
+    "Run: grep -n 'tel:\\|mailto:' sections/header.liquid to confirm phone/email links",
+    "Run: grep -n 'enable_utility_bar\\|show_wishlist\\|show_social' locales/en.default.schema.json to confirm translation keys"
+  ],
+  "blocked_reason": null,
+  "findings": "All features implemented successfully. Translation keys added to both locale files (en.default.json for accessibility.wishlist, en.default.schema.json for settings/content/options keys). Schema JSON validated. The en.default.schema.json uses JSONC format with block and line comments - preserved all existing comments. Utility bar renders before header-component when enabled. Phone/contact renders as a fallback when utility bar is disabled but show_phone_in_header is true. Social icons can appear in utility bar or header actions based on social_position setting. Wishlist heart icon added before cart icon in header-actions.liquid."
+}

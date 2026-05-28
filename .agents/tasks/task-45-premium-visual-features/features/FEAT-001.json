@@ -1,0 +1,30 @@
+{
+  "id": "FEAT-001",
+  "type": "feat",
+  "description": "BATCH 1 - Menu Hover & Visual Animations: Add 7 premium CSS animations and HTML enhancements to the desktop menu in blocks/_header-menu.liquid",
+  "status": "completed",
+  "steps": [
+    "Read blocks/_header-menu.liquid fully to understand the existing {% stylesheet %} block and HTML structure",
+    "Feature 1 - Bottom line slide-in on hover: Add CSS in the stylesheet block for .menu-list__link-title::after pseudo-element with transform: scaleX(0) transitioning to scaleX(1) on hover. Use transform-origin: left center and transition 0.3s cubic-bezier(0.4, 0, 0.2, 1). Also show for active page link (.menu-list__link--active). This should work for data-hover-style='underline' which already partially exists - enhance it to be smoother and also keep it for active state.",
+    "Feature 2 - Arrow indicator on parent links: In the Liquid HTML where menu links are rendered (inside the {% capture children %} block), after <span class='menu-list__link-title'>{{- link.title -}}</span>, add a conditional arrow span: {%- if link.links != blank -%}<span class='menu-list__link-arrow'><svg width='10' height='6' viewBox='0 0 10 6' fill='none' xmlns='http://www.w3.org/2000/svg'><path d='M1 1L5 5L9 1' stroke='currentColor' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/></svg></span>{%- endif -%}. Add CSS: .menu-list__link-arrow { display: inline-flex; transition: transform 0.3s ease; margin-left: 4px; } .menu-list__link[aria-expanded='true'] .menu-list__link-arrow { transform: rotate(180deg); }",
+    "Feature 3 - Smooth color transition on hover: Add to .menu-list__link CSS: transition: color 0.3s ease, opacity 0.3s ease; (the existing rule already has some color logic, add the transition property)",
+    "Feature 4 - Staggered fade-in for mega menu items: In snippets/mega-menu-list.liquid, add style='--stagger-index: {{ column_count }};' to the <li class='mega-menu__column'> element (the echo statement that opens the column). Then add CSS keyframes and animation rules in _header-menu.liquid stylesheet: .menu-list__list-item:has([aria-expanded='true']) .mega-menu__column { opacity: 0; animation: megaMenuFadeIn 0.3s ease forwards; animation-delay: calc(var(--stagger-index, 0) * 0.06s); } @keyframes megaMenuFadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }",
+    "Feature 5 - Menu item subtle scale on hover: Add CSS: .menu-list__link-title { transition: transform 0.2s ease; } .menu-list__list-item:hover .menu-list__link-title { transform: translateY(-1px); }",
+    "Feature 6 - Backdrop blur when mega menu open: The .header__underlay-open element already exists in header.liquid. Add CSS: .header__underlay-open { backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); transition: opacity 0.3s ease; }",
+    "Feature 7 - Non-hovered sibling links fade: This already partially exists in the .menu-list:where(:has(...)) rules. Enhance by adding smooth transitions: ensure .menu-list__link has transition: color 0.3s ease, opacity 0.3s ease;"
+  ],
+  "acceptance_criteria": [
+    "The {% stylesheet %} block in _header-menu.liquid contains new CSS for bottom-line animation, arrow rotation, staggered fade-in keyframes, backdrop blur, and hover transitions",
+    "The Liquid HTML in _header-menu.liquid includes the arrow SVG span after link titles for links that have children",
+    "The mega-menu-list.liquid has --stagger-index CSS variable set on column elements",
+    "All CSS uses proper transitions (0.3s ease or cubic-bezier) - no instant state changes",
+    "Existing hover-style functionality (underline/highlight/fade) is preserved"
+  ],
+  "verification": [
+    "Verify _header-menu.liquid has no Liquid syntax errors (all tags properly opened/closed)",
+    "Verify mega-menu-list.liquid has --stagger-index variable in the column echo statement",
+    "Verify the schema JSON in _header-menu.liquid is still valid JSON"
+  ],
+  "blocked_reason": null,
+  "findings": "All 3 modifications applied cleanly. Arrow HTML is inside the <a> tag after link-title span. Stagger index uses the existing column_count variable which is incremented before the echo statement. CSS appended at end of stylesheet block before endstylesheet. No build system needed for verification."
+}

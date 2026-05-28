@@ -1,0 +1,33 @@
+{
+  "id": "FEAT-003",
+  "type": "feat",
+  "description": "Add medium-priority features 9-14: Sticky header shrink, sticky shadow, always-visible search bar, column count control, menu link spacing, and mega menu tablet columns. These modify sections/header.liquid CSS/settings, blocks/_header-menu.liquid settings, and snippets/mega-menu-list.liquid.",
+  "status": "completed",
+  "steps": [
+    "Step 1 - Sticky Header Shrinks on Scroll (Feature #9): In sections/header.liquid {% stylesheet %}, add CSS that reduces header padding when data-sticky-state='active'. Use a transition on padding for smooth shrink: .header[data-sticky-state='active'] { --header-padding: var(--padding-3xs); transition: padding var(--animation-speed) var(--animation-easing); }. Add a schema checkbox setting 'sticky_shrink' (default true). Conditionally add a class 'header--sticky-shrink' when enabled, and scope the shrink CSS to that class.",
+    "Step 2 - Sticky Header Shadow on Scroll (Feature #10): In sections/header.liquid {% stylesheet %}, add CSS: .header--sticky-shadow[data-sticky-state='active'] { box-shadow: 0 2px 10px rgba(0,0,0,0.08); transition: box-shadow var(--animation-speed) var(--animation-easing); }. Add schema checkbox 'sticky_shadow' (default false). Conditionally add class 'header--sticky-shadow' to header-component when enabled.",
+    "Step 3 - Always-Visible Search Bar (Feature #11): In sections/header.liquid, add a select setting 'search_display_style' with options: icon (default), bar. When 'bar' is selected, instead of rendering the search as a modal trigger icon, render a full search input field inline in the header. Create the search bar markup: a form with action='/search', an input[type=search] with placeholder, and a submit button with search icon. Style it in {% stylesheet %} with appropriate width (max-width: 300px on desktop), border, and focus states. Pass search_display_style to the search render call or handle inline.",
+    "Step 4 - Column Count Control for Mega Menu (Features #12 and #13): In blocks/_header-menu.liquid schema, add a range setting 'mega_menu_columns' with min: 3, max: 8, step: 1, default: 6. Also add 'mega_menu_columns_tablet' with min: 2, max: 6, step: 1, default: 4. Pass these values to mega-menu-list.liquid render call as grid_columns_count and grid_columns_count_tablet (replacing the current hardcoded 6 and 4 values).",
+    "Step 5 - Menu Link Spacing/Gap Control (Feature #14): In blocks/_header-menu.liquid schema, add a range setting 'menu_link_gap' with min: 0, max: 40, step: 2, unit: px, default: 20 (which maps to --gap-xl). In the menu-list element's style attribute or via a CSS variable, set --menu-horizontal-gap to the value of block_settings.menu_link_gap appended with 'px'. Update the {% stylesheet %} to use this variable (it already uses --menu-horizontal-gap, so just ensure the variable is set from the setting).",
+    "Step 6 - Add translation keys: Add to en.default.schema.json: settings.sticky_shrink ('Shrink on scroll'), settings.sticky_shadow ('Shadow on scroll'), settings.search_display_style ('Search style'), options.bar ('Search bar'), settings.mega_menu_columns ('Mega menu columns'), settings.mega_menu_columns_tablet ('Mega menu columns (tablet)'), settings.menu_link_gap ('Menu link spacing')."
+  ],
+  "acceptance_criteria": [
+    "sections/header.liquid has sticky_shrink checkbox and CSS for shrinking header when sticky",
+    "sections/header.liquid has sticky_shadow checkbox and CSS for box-shadow when sticky",
+    "sections/header.liquid has search_display_style setting with icon/bar options",
+    "When search_display_style is 'bar', an inline search input form renders in the header",
+    "blocks/_header-menu.liquid has mega_menu_columns (range 3-8) and mega_menu_columns_tablet (range 2-6) settings",
+    "The mega-menu-list render call uses block_settings.mega_menu_columns instead of hardcoded 6",
+    "blocks/_header-menu.liquid has menu_link_gap range setting (0-40, step 2)",
+    "All range settings satisfy (max-min)/step <= 100"
+  ],
+  "verification": [
+    "Run: grep -n 'sticky_shrink\\|sticky_shadow' sections/header.liquid to confirm sticky settings",
+    "Run: grep -n 'search_display_style\\|search.*bar' sections/header.liquid to confirm search bar",
+    "Run: grep -n 'mega_menu_columns' blocks/_header-menu.liquid to confirm column count settings",
+    "Run: grep -n 'menu_link_gap' blocks/_header-menu.liquid to confirm spacing setting",
+    "Verify range constraints: mega_menu_columns (8-3)/1=5 OK; mega_menu_columns_tablet (6-2)/1=4 OK; menu_link_gap (40-0)/2=20 OK"
+  ],
+  "blocked_reason": null,
+  "findings": "All settings implemented successfully. Range constraints verified: mega_menu_columns (8-3)/1=5, mega_menu_columns_tablet (6-2)/1=4, menu_link_gap (40-0)/2=20. Search bar uses echo/capture Liquid pattern since inline_asset_content and t filters need Liquid context. Sticky classes appended to the class variable after existing class additions."
+}

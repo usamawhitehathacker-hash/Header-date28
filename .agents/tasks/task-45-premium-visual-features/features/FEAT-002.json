@@ -1,0 +1,30 @@
+{
+  "id": "FEAT-002",
+  "type": "feat",
+  "description": "BATCH 2 - Mega Menu Content Full Control: Add schema settings and Liquid logic for mega menu badges, promo enhancements, View All links, layout options, open/close delays, and separators",
+  "status": "completed",
+  "steps": [
+    "Feature 9 - Enhanced mega menu promo block (blocks/_mega-menu-promo.liquid): Add these schema settings: full_bleed (checkbox), overlay_text_color (color), button_style (select: primary/secondary/text_link), image_position (select: left/right/bottom/overlay), aspect_ratio (select: auto/portrait/square/landscape). Update the Liquid/CSS to use these settings for layout variations.",
+    "Feature 10 - Badge/Tag on menu items: In blocks/_header-menu.liquid schema, add a new setting: { type: textarea, id: menu_badges, label: 'Menu badges', info: 'Format: handle:text:color (one per line). Example: new-arrivals:NEW:#ff0000' }. In the Liquid capture children block, parse the badges textarea and render a <span class='menu-list__badge'> next to matching link titles. Add CSS for the badge (small pill shape, font-size 9px, padding 2px 6px, border-radius 3px, font-weight bold, margin-left 6px).",
+    "Feature 11 - Mega menu footer View All link: In snippets/mega-menu-list.liquid, after the </ul> of mega-menu__list, add a 'View All' link: <div class='mega-menu__view-all'><a href='{{ parent_link.url }}' class='mega-menu__view-all-link'>{{ 'actions.view_all' | t }} {{ parent_link.title }} &rarr;</a></div>. Add CSS styling.",
+    "Feature 14 - Video/GIF support in mega menu promo: Add video_url (url type) setting to _mega-menu-promo.liquid schema. In the Liquid, if video_url is present, render a <video autoplay muted loop playsinline> instead of/alongside the image.",
+    "Feature 15 - Mega menu layout options: Add mega_menu_layout select setting to _header-menu.liquid schema with options: full_width, contained, sidebar_left, sidebar_right. In the Liquid, add a CSS class based on the setting to the mega-menu div. Add CSS rules for each layout variant.",
+    "Feature 16 - Menu open/close delay control: Add menu_open_delay (range 0-300, step 50) and menu_close_delay (range 0-500, step 50) settings to _header-menu.liquid schema. Output them as CSS custom properties (--menu-open-delay, --menu-close-delay) on the header-menu element style attribute.",
+    "Feature 17 - Separator between menu items: Add menu_separator select setting (none/dot/line/slash) to _header-menu.liquid schema. In the Liquid loop, render separator elements between menu items. Add CSS for each separator style."
+  ],
+  "acceptance_criteria": [
+    "_mega-menu-promo.liquid has enhanced settings (full_bleed, overlay_text_color, button_style, image_position, aspect_ratio, video_url) and updated Liquid/CSS",
+    "_header-menu.liquid schema has menu_badges, mega_menu_layout, menu_open_delay, menu_close_delay, menu_separator settings",
+    "The Liquid in _header-menu.liquid parses menu_badges and renders badge spans next to matching links",
+    "mega-menu-list.liquid renders a View All link after the menu list",
+    "Separator elements are rendered between menu items based on the menu_separator setting",
+    "All schema JSON is valid with (max-min)/step <= 100 for ranges"
+  ],
+  "verification": [
+    "Verify all schema JSON blocks parse as valid JSON",
+    "Verify Liquid syntax - all {% if %}/{% endif %}, {% for %}/{% endfor %} properly closed",
+    "Verify range settings: menu_open_delay (0-300, step 50 = 6 steps OK), menu_close_delay (0-500, step 50 = 10 steps OK)"
+  ],
+  "blocked_reason": null,
+  "findings": "All features implemented successfully. Schema JSON validated. Liquid tags properly balanced. Range settings within limits (menu_open_delay 6 steps, menu_close_delay 10 steps). Added badge parsing with || delimiter approach for Liquid. View All link uses parent_link.url conditional."
+}
