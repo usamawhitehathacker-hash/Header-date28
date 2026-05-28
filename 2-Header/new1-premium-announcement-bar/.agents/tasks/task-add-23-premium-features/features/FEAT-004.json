@@ -2,7 +2,7 @@
   "id": "FEAT-004",
   "type": "feat",
   "description": "Add low-priority features 15-23: Header padding control, large height option, letter spacing, font weight, sticky hides bottom row, transparent on all pages, scroll progress indicator, full-screen mobile menu, and tabbed mega menu. These span sections/header.liquid, blocks/_header-menu.liquid, and snippets/header-drawer.liquid.",
-  "status": "in_progress",
+  "status": "completed",
   "steps": [
     "Step 1 - Header Padding Control (Feature #15): In sections/header.liquid schema, add range settings 'header_padding_top' and 'header_padding_bottom' with min: 0, max: 40, step: 2, unit: px, default: 16. In the header-component style attribute, set --header-padding-top and --header-padding-bottom from these settings. Update the {% stylesheet %} to use these variables for .header__columns padding-block-start and padding-block-end instead of the generic --header-padding when custom values are set.",
     "Step 2 - Header Height Large Option (Feature #16): In sections/header.liquid schema, modify the existing 'section_height' select setting to add a third option: { value: 'large', label: 't:options.large' }. In the liquid logic, add: if section.settings.section_height == 'large' assign header_height_class = ' header--large'. Add CSS: .header.header--large { --header-padding: var(--padding-lg); }",
@@ -36,5 +36,5 @@
     "Run: grep -n 'mega_menu_style\\|tabbed' blocks/_header-menu.liquid"
   ],
   "blocked_reason": null,
-  "findings": ""
+  "findings": "All 9 sub-features implemented successfully. Schema JSON validated. The en.default.schema.json file uses JSONC format with comments and URLs containing // which makes naive comment-stripping JSON validation fail, but this is pre-existing and not an issue for Shopify. The header_padding CSS vars use a fallback pattern (var(--header-custom-padding-top, var(--header-padding))) so they override the default only when the section settings are used. Tabbed mega menu replaces the regular mega-menu grid with a tabbed layout when mega_menu_style is set to tabbed."
 }
