@@ -1,0 +1,27 @@
+{
+  "project_type": "Shopify Horizon Theme (Liquid-based storefront theme)",
+  "language": "Liquid, CSS, JavaScript (ES modules)",
+  "build_system": "None - Shopify themes use Liquid templating rendered server-side",
+  "test_framework": "None - Shopify themes have no automated test framework; validation is structural",
+  "build_command": "N/A - Shopify themes are interpreted at runtime",
+  "test_command": "N/A - validate via file syntax and schema structure",
+  "verification_instructions": "1. Verify Liquid files have valid {% schema %} JSON blocks. 2. Verify range settings have (max-min)/step <= 100 and default on valid step. 3. Verify block.shopify_attributes on block roots. 4. Verify CSS scoped via {% stylesheet %}. 5. Verify JS as type=module. 6. Verify no hardcoded text (use t: translations).",
+  "snapshot_or_generated_files": null,
+  "setup_instructions": "No setup needed - files are directly editable Liquid templates",
+  "environment_constraints": "INTEGRATIONS_ONLY network - cannot install packages, run Docker, or fetch external resources. Validation is done via AST/structural checks on Liquid files.",
+  "contribution_requirements": "Schema range: (max-min)/step <= 100, default on valid step. Color picker: never check != blank, use checkbox. block.shopify_attributes on all block roots. CSS scoped via {% stylesheet %}. JS as type=module. No hardcoded text - use t: translations. Preserve ALL existing functionality.",
+  "key_patterns": "Schema settings use t:settings.* and t:options.* translation keys from en.default.schema.json. CSS goes in {% stylesheet %} blocks. JS loaded via <script src=asset_url type=module>. Sections have {% schema %} JSON at end. Blocks use block.shopify_attributes. header-row.liquid distributes content into left/center/right columns. Mega menu uses grid with --menu-columns-desktop/tablet CSS vars.",
+  "relevant_files": [
+    "sections/header.liquid",
+    "blocks/_header-menu.liquid",
+    "snippets/header-actions.liquid",
+    "snippets/header-row.liquid",
+    "snippets/mega-menu-list.liquid",
+    "snippets/header-drawer.liquid",
+    "assets/header.js",
+    "assets/header-menu.js",
+    "locales/en.default.json",
+    "locales/en.default.schema.json"
+  ],
+  "directory_structure": "assets/ - JS/CSS/SVG files. blocks/ - Liquid block files (prefixed with _). sections/ - Liquid section files with schema. snippets/ - Reusable Liquid snippets. locales/ - i18n JSON files. config/ - theme settings. layout/ - theme layouts. templates/ - page templates."
+}

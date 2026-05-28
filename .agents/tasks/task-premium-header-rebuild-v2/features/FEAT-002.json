@@ -1,0 +1,27 @@
+{
+  "id": "FEAT-002",
+  "type": "feat",
+  "description": "Rebuild the 2 block files from scratch: blocks/_header-logo.liquid and blocks/_header-menu.liquid. These are private blocks that depend on the snippets from FEAT-001.",
+  "status": "completed",
+  "steps": [
+    "Rebuild blocks/_header-logo.liquid - Logo block with: transparent header logic (checks enable_transparent_header_home/product/collection settings + template.name), inverse logo support (settings.logo_inverse fallback to settings.logo), hide-on-home-page attribute, responsive logo sizing using CSS custom properties (--header-logo-image-width/height for desktop and mobile), dual image containers (original + inverse) controlled by CSS display vars (--header-logo-display/--header-logo-inverse-display), size-style and spacing-style inline renders, alt text from translation key. Schema: paragraph about editing logo in theme settings, hide_logo_on_home_page checkbox, padding-block-start range (0-100 step 1), padding-block-end range (0-100 step 1). Stylesheet with .header-logo flex container, .header-logo__image responsive sizing, inverse display toggling.",
+    "Rebuild blocks/_header-menu.liquid - Complex menu block with 3 variants (default/mobile/navigation_bar). DEFAULT variant: renders header-menu web component with overflow-list containing menu items with mega menu submenus. Each top-level link gets hover/focus/pointer event attributes (on:activate/deactivate). Submenu renders mega-menu-list snippet within .mega-menu grid. Includes 'More' overflow item in slot. MOBILE variant: renders header-drawer snippet in a .header__drawer container with ref=headerDrawerContainer. NAVIGATION_BAR variant: horizontal scrollable link list for mobile with .menu-list--mobile class. Schema: link_list (menu, default main-menu), color_scheme, typography controls (type_font_primary_size select with 5 options 10-18px, menu_font_style select regular/inverse/inverse_large, type_font_primary_link select body/subheading/heading/accent, type_case_primary_link select none/uppercase), submenu feature (menu_style select text/collection_images/featured_products/featured_collections, featured_products_aspect_ratio with visible_if, featured_collections_aspect_ratio with visible_if, image_border_radius range 0-32 step 1 with visible_if), mobile layout (navigation_bar checkbox, color_scheme_navigation_bar with visible_if, drawer_accordion checkbox, drawer_accordion_expand_first with visible_if, drawer_dividers checkbox). Extensive stylesheet covering: .header__drawer, .menu-list--mobile, .menu-list__scroll-container, .menu-list horizontal flex, .menu-list__link with font vars, .menu-list__submenu absolute positioning with clip-path animation, .mega-menu__grid/column/link/content grid layouts, .overflow-menu::part styles."
+  ],
+  "acceptance_criteria": [
+    "Both block files exist at correct paths under /projects/sandbox/Header-date28/2-Header/new1-premium-announcement-bar/blocks/",
+    "_header-logo.liquid has {{ block.shopify_attributes }} on root element",
+    "_header-logo.liquid schema has valid range settings following (max-min)/step <= 100 rule",
+    "_header-menu.liquid handles all 3 variants correctly with proper conditional rendering",
+    "_header-menu.liquid schema has all required settings with correct types and visible_if conditions",
+    "_header-menu.liquid references header-menu.js from assets",
+    "Both files use {% stylesheet %} for scoped CSS",
+    "Both files use {% schema %} with valid JSON"
+  ],
+  "verification": [
+    "Check files exist: ls -la /projects/sandbox/Header-date28/2-Header/new1-premium-announcement-bar/blocks/_header-{logo,menu}.liquid",
+    "Verify schema JSON is valid in each file",
+    "Verify block.shopify_attributes is present in each block file"
+  ],
+  "blocked_reason": null,
+  "findings": "Both block files rebuilt from scratch with valid JSON schemas, balanced Liquid tags, block.shopify_attributes on root elements, stylesheet tags for scoped CSS, and header-menu.js asset reference. Range settings validated: (max-min)/step <= 100. Schema has 5 visible_if conditions in menu block. No build system needed for Shopify Liquid templates."
+}

@@ -1,0 +1,29 @@
+{
+  "project_type": "Shopify 2.0 Horizon Theme v3.5.1 - Liquid template files with Web Components",
+  "language": "Liquid (Shopify templating), CSS, JavaScript (ES Modules)",
+  "build_system": "Shopify theme - no build system needed. Files are Liquid templates deployed directly.",
+  "test_framework": "None - Shopify theme files are validated by structure, Liquid syntax, and schema rules.",
+  "build_command": "N/A - Shopify themes do not have a build step. Validation is structural.",
+  "test_command": "N/A - No automated tests. Validation is done by checking Liquid syntax, JSON schema validity, and file structure.",
+  "verification_instructions": "1. Check each rebuilt file exists at the correct path. 2. Validate JSON schemas have correct structure (no range violations). 3. Ensure all files reference existing JS assets in assets/ folder. 4. Confirm header-group.json preserves the Premium Announcement Bar section.",
+  "snapshot_or_generated_files": null,
+  "setup_instructions": "No setup needed. This is a direct file overwrite task.",
+  "environment_constraints": "No network needed. All work is local file creation/overwriting. No build tools, no Docker, no package managers.",
+  "contribution_requirements": "Schema range settings must follow: (max-min)/step <= 100. Default must be a valid step from min. Color pickers never return blank - use checkboxes for overrides. All blocks must have {{ block.shopify_attributes }} on root element. Translations use {{ 'key' | t }}. Blocks prefixed with _ are private. CSS uses {% stylesheet %} tags. JS uses type=module with @theme/component imports.",
+  "key_patterns": "Web Components (Custom Elements) with shadow DOM and declarative templates. Event handling via on:click/on:pointerenter attributes. Refs via ref= attributes. content_for 'block' syntax for static blocks. Section hydration via @theme/section-hydration. Overflow list uses shadow DOM with slots. Header uses underlay divs for transparent/color scheme backgrounds.",
+  "relevant_files": [
+    "sections/header.liquid",
+    "sections/header-group.json",
+    "blocks/_header-logo.liquid",
+    "blocks/_header-menu.liquid",
+    "snippets/header-row.liquid",
+    "snippets/header-actions.liquid",
+    "snippets/header-drawer.liquid",
+    "snippets/mega-menu-list.liquid",
+    "snippets/overflow-list.liquid",
+    "snippets/menu-font-styles.liquid",
+    "snippets/submenu-font-styles.liquid",
+    "snippets/util-mega-menu-img-sizes-attr.liquid"
+  ],
+  "directory_structure": "Theme root at /projects/sandbox/Header-date28/2-Header/new1-premium-announcement-bar/ with standard Shopify theme folders: sections/, blocks/, snippets/, assets/, locales/, config/, layout/, templates/"
+}
