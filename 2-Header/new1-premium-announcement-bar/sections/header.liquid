@@ -116,6 +116,28 @@
     render 'search', style: search_style, class: search_class, display_style: section.settings.actions_display_style
   endcapture
 
+  if section.settings.search_display_style == 'bar'
+    capture search
+      echo '<form action="'
+      echo routes.search_url
+      echo '" method="get" class="header-search-bar" role="search">'
+      echo '<label for="header-search-input" class="visually-hidden">'
+      echo 'accessibility.search' | t
+      echo '</label>'
+      echo '<input type="search" id="header-search-input" name="q" class="header-search-bar__input" placeholder="'
+      echo 'actions.search' | t
+      echo '" autocomplete="off">'
+      echo '<button type="submit" class="header-search-bar__button button-unstyled" aria-label="'
+      echo 'accessibility.search' | t
+      echo '">'
+      echo '<span class="svg-wrapper">'
+      echo 'icon-search.svg' | inline_asset_content
+      echo '</span>'
+      echo '</button>'
+      echo '</form>'
+    endcapture
+  endif
+
   # Skip drawer search under specific conditions:
   # Always render if search_row is bottom
   # Don't render when shop.customer_accounts_enabled is false and search_position is left and search_style is not none
@@ -181,6 +203,14 @@
 
   if collapse_header_paddings_class
     assign class = class | append: ' ' | append: collapse_header_paddings_class
+  endif
+
+  if section.settings.sticky_shrink
+    assign class = class | append: ' header--sticky-shrink'
+  endif
+
+  if section.settings.sticky_shadow
+    assign class = class | append: ' header--sticky-shadow'
   endif
 
   # Determine transparent background value
@@ -1322,6 +1352,66 @@
     width: 20px;
     height: 20px;
   }
+
+  /* Sticky header shrink on scroll */
+  .header--sticky-shrink[data-sticky-state='active'] {
+    --header-padding: var(--padding-3xs);
+    transition: all 0.3s ease;
+  }
+  .header--sticky-shrink[data-sticky-state='active'] .header__columns {
+    --padding-block-start: var(--padding-3xs);
+    --padding-block-end: var(--padding-3xs);
+  }
+
+  /* Sticky header shadow on scroll */
+  .header--sticky-shadow[data-sticky-state='active'] {
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+    transition: box-shadow 0.3s ease;
+  }
+
+  /* Always-visible search bar */
+  .header-search-bar {
+    display: flex;
+    align-items: center;
+    position: relative;
+    max-width: 300px;
+    width: 100%;
+  }
+  .header-search-bar__input {
+    width: 100%;
+    padding: var(--padding-2xs) var(--padding-sm);
+    padding-right: 36px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--style-border-radius-buttons-primary);
+    background: transparent;
+    font-size: var(--font-size--sm);
+    color: var(--color-foreground);
+    outline: none;
+    transition: border-color 0.2s ease;
+  }
+  .header-search-bar__input:focus {
+    border-color: var(--color-foreground);
+  }
+  .header-search-bar__input::placeholder {
+    color: rgb(var(--color-foreground-rgb) / 0.5);
+  }
+  .header-search-bar__button {
+    position: absolute;
+    right: var(--padding-2xs);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--color-foreground);
+  }
+  .header-search-bar__button svg {
+    width: var(--icon-size-sm);
+    height: var(--icon-size-sm);
+  }
+  @media screen and (max-width: 749px) {
+    .header-search-bar {
+      display: none;
+    }
+  }
 {% endstylesheet %}
 
 {% unless request.design_mode %}
@@ -1475,6 +1565,23 @@
         }
       ],
       "default": "top",
+      "visible_if": "{{ section.settings.show_search }}"
+    },
+    {
+      "type": "select",
+      "id": "search_display_style",
+      "label": "t:settings.search_display_style",
+      "options": [
+        {
+          "value": "icon",
+          "label": "t:options.icon"
+        },
+        {
+          "value": "bar",
+          "label": "t:options.bar"
+        }
+      ],
+      "default": "icon",
       "visible_if": "{{ section.settings.show_search }}"
     },
     {
@@ -1643,6 +1750,18 @@
         }
       ],
       "default": "always"
+    },
+    {
+      "type": "checkbox",
+      "id": "sticky_shrink",
+      "label": "t:settings.sticky_shrink",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "sticky_shadow",
+      "label": "t:settings.sticky_shadow",
+      "default": false
     },
     {
       "type": "range",

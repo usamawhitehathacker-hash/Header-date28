@@ -123,8 +123,8 @@
                       parent_link: link,
                       id: list_id,
                       section: section,
-                      grid_columns_count: 6,
-                      grid_columns_count_tablet: 4,
+                      grid_columns_count: block_settings.mega_menu_columns,
+                      grid_columns_count_tablet: block_settings.mega_menu_columns_tablet,
                       grid_columns_count_collection_images: 8,
                       menu_content_type: menu_content_type,
                       content_aspect_ratio: ratio,
@@ -163,7 +163,7 @@
         <nav
           class="menu-list"
           aria-label="{{ 'accessibility.header_navigation_label' | t }}"
-          style="{% render 'menu-font-styles', settings: block_settings, menu_type: 'mega_menu' %}"
+          style="{% render 'menu-font-styles', settings: block_settings, menu_type: 'mega_menu' %} --menu-horizontal-gap: {{ block_settings.menu_link_gap }}px;"
         >
           {% assign class = 'overflow-menu' | append: color_scheme_classes %}
           {% render 'overflow-list',
@@ -939,6 +939,34 @@
       "unit": "px",
       "default": 0,
       "visible_if": "{{ block.settings.menu_style != 'text' }}"
+    },
+    {
+      "type": "range",
+      "id": "mega_menu_columns",
+      "label": "t:settings.mega_menu_columns",
+      "min": 3,
+      "max": 8,
+      "step": 1,
+      "default": 6
+    },
+    {
+      "type": "range",
+      "id": "mega_menu_columns_tablet",
+      "label": "t:settings.mega_menu_columns_tablet",
+      "min": 2,
+      "max": 6,
+      "step": 1,
+      "default": 4
+    },
+    {
+      "type": "range",
+      "id": "menu_link_gap",
+      "label": "t:settings.menu_link_gap",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "default": 20
     },
     {
       "type": "header",
