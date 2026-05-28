@@ -187,6 +187,14 @@
   {% endfor %}
 </ul>
 
+{% if parent_link.url != blank %}
+  <div class="mega-menu__view-all">
+    <a href="{{ parent_link.url }}" class="mega-menu__view-all-link">
+      {{ 'actions.view_all' | t }} {{ parent_link.title }} &rarr;
+    </a>
+  </div>
+{% endif %}
+
 {% liquid
   # Calculate grid column distribution between menu links and featured content
   # Priority: minimum 1 featured_collection (2 columns), minimum 2 featured_products (2 columns)

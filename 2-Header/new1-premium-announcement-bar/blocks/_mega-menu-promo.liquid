@@ -13,16 +13,26 @@
   assign button_text = block_settings.button_text
   assign button_link = block_settings.button_link
   assign color_scheme = block_settings.color_scheme
+  assign image_position = block_settings.image_position | default: 'overlay'
+  assign aspect_ratio = block_settings.aspect_ratio | default: 'auto'
+  assign full_bleed = block_settings.full_bleed
+  assign overlay_text_color = block_settings.overlay_text_color
+  assign button_style = block_settings.button_style | default: 'primary'
+  assign video_url = block_settings.video_url
 %}
 
-<div class="mega-menu-promo color-{{ color_scheme }}" {{ block.shopify_attributes }}>
+<div class="mega-menu-promo mega-menu-promo--{{ image_position }}{% if full_bleed %} mega-menu-promo--full-bleed{% endif %}{% if aspect_ratio != 'auto' %} mega-menu-promo--ratio-{{ aspect_ratio }}{% endif %} color-{{ color_scheme }}" {{ block.shopify_attributes }}{% if overlay_text_color != blank %} style="--promo-overlay-text-color: {{ overlay_text_color }};"{% endif %}>
   <div class="mega-menu-promo__card">
-    {% if image != blank %}
+    {% if video_url != blank %}
+      <div class="mega-menu-promo__image-wrapper">
+        <video src="{{ video_url }}" autoplay muted loop playsinline class="mega-menu-promo__video"></video>
+      </div>
+    {% elsif image != blank %}
       <div class="mega-menu-promo__image-wrapper">
         {{ image | image_url: width: 600 | image_tag: class: 'mega-menu-promo__image', loading: 'lazy', widths: '200,300,400,600' }}
       </div>
     {% endif %}
-    <div class="mega-menu-promo__content">
+    <div class="mega-menu-promo__content"{% if image_position == 'overlay' and overlay_text_color != blank %} style="color: {{ overlay_text_color }};"{% endif %}>
       {% if heading != blank %}
         <h3 class="mega-menu-promo__heading">{{ heading }}</h3>
       {% endif %}
@@ -30,7 +40,7 @@
         <p class="mega-menu-promo__description">{{ description }}</p>
       {% endif %}
       {% if button_text != blank and button_link != blank %}
-        <a href="{{ button_link }}" class="mega-menu-promo__button button button--primary">
+        <a href="{{ button_link }}" class="mega-menu-promo__button mega-menu-promo__button--{{ button_style }} button button--primary">
           {{ button_text }}
         </a>
       {% endif %}
@@ -94,6 +104,65 @@
     font-size: var(--font-size--sm);
     text-decoration: none;
   }
+
+  /* Feature 9: Enhanced mega menu promo layout variants */
+  .mega-menu-promo--left .mega-menu-promo__card,
+  .mega-menu-promo--right .mega-menu-promo__card {
+    flex-direction: row;
+  }
+  .mega-menu-promo--right .mega-menu-promo__card {
+    flex-direction: row-reverse;
+  }
+  .mega-menu-promo--left .mega-menu-promo__image-wrapper,
+  .mega-menu-promo--right .mega-menu-promo__image-wrapper {
+    position: relative;
+    width: 50%;
+    flex-shrink: 0;
+  }
+  .mega-menu-promo--left .mega-menu-promo__content,
+  .mega-menu-promo--right .mega-menu-promo__content {
+    position: relative;
+    background: none;
+    color: var(--color-foreground);
+    justify-content: center;
+  }
+  .mega-menu-promo--top .mega-menu-promo__image-wrapper {
+    position: relative;
+    height: 60%;
+  }
+  .mega-menu-promo--top .mega-menu-promo__content {
+    position: relative;
+    background: none;
+    color: var(--color-foreground);
+  }
+  .mega-menu-promo__video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .mega-menu-promo--full-bleed .mega-menu-promo__image-wrapper {
+    border-radius: 0;
+  }
+  .mega-menu-promo--full-bleed {
+    border-radius: 0;
+  }
+  /* Aspect ratios */
+  .mega-menu-promo--ratio-portrait .mega-menu-promo__card { aspect-ratio: 3 / 4; }
+  .mega-menu-promo--ratio-square .mega-menu-promo__card { aspect-ratio: 1 / 1; }
+  .mega-menu-promo--ratio-landscape .mega-menu-promo__card { aspect-ratio: 16 / 9; }
+  /* Button styles */
+  .mega-menu-promo__button--secondary {
+    background: transparent;
+    border: 1px solid currentColor;
+    color: inherit;
+  }
+  .mega-menu-promo__button--text-link {
+    background: none;
+    border: none;
+    padding: 0;
+    text-decoration: underline;
+    color: inherit;
+  }
 {% endstylesheet %}
 
 {% schema %}
@@ -131,6 +200,58 @@
       "id": "color_scheme",
       "label": "t:settings.color_scheme",
       "default": "primary"
+    },
+    {
+      "type": "checkbox",
+      "id": "full_bleed",
+      "label": "Full bleed image",
+      "default": false
+    },
+    {
+      "type": "color",
+      "id": "overlay_text_color",
+      "label": "Overlay text color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "select",
+      "id": "button_style",
+      "label": "Button style",
+      "options": [
+        { "value": "primary", "label": "Primary" },
+        { "value": "secondary", "label": "Secondary" },
+        { "value": "text_link", "label": "Text link" }
+      ],
+      "default": "primary"
+    },
+    {
+      "type": "select",
+      "id": "image_position",
+      "label": "Image position",
+      "options": [
+        { "value": "overlay", "label": "Overlay (behind text)" },
+        { "value": "left", "label": "Left" },
+        { "value": "right", "label": "Right" },
+        { "value": "top", "label": "Top" }
+      ],
+      "default": "overlay"
+    },
+    {
+      "type": "select",
+      "id": "aspect_ratio",
+      "label": "Aspect ratio",
+      "options": [
+        { "value": "auto", "label": "Auto" },
+        { "value": "portrait", "label": "Portrait (3:4)" },
+        { "value": "square", "label": "Square (1:1)" },
+        { "value": "landscape", "label": "Landscape (16:9)" }
+      ],
+      "default": "auto"
+    },
+    {
+      "type": "url",
+      "id": "video_url",
+      "label": "Video/GIF URL (overrides image)"
     }
   ]
 }

@@ -81,6 +81,19 @@
     %}
 
     {% capture children %}
+      {% liquid
+        assign badge_map = ''
+        if block_settings.menu_badges != blank
+          assign badge_lines = block_settings.menu_badges | strip | split: newline
+          for badge_line in badge_lines
+            assign badge_parts = badge_line | strip | split: ':'
+            if badge_parts.size >= 3
+              assign badge_map = badge_map | append: badge_parts[0] | append: '|' | append: badge_parts[1] | append: '|' | append: badge_parts[2] | append: '||'
+            endif
+          endfor
+        endif
+        assign badge_entries = badge_map | split: '||'
+      %}
       {% for link in block_settings.menu.links %}
         <li
           role="presentation"
@@ -110,6 +123,12 @@
                 <svg width="10" height="6" viewBox="0 0 10 6" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M1 1L5 5L9 1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
               </span>
             {%- endif -%}
+            {%- for badge_entry in badge_entries -%}
+              {%- assign badge_data = badge_entry | split: '|' -%}
+              {%- if badge_data[0] == link.handle and badge_data[1] != blank -%}
+                <span class="menu-list__badge" style="--badge-color: {{ badge_data[2] }};">{{ badge_data[1] }}</span>
+              {%- endif -%}
+            {%- endfor -%}
           </a>
           {%- if link.links != blank -%}
             <div class="menu-list__submenu{{ color_scheme_classes }}" ref="submenu[]">
@@ -156,7 +175,7 @@
                   </div>
                 {% else %}
                 {% assign list_id = 'MegaMenuList-' | append: forloop.index %}
-                <div class="mega-menu section section--full-width-margin section--{{ section.settings.section_width }}">
+                <div class="mega-menu mega-menu--layout-{{ block_settings.mega_menu_layout | default: 'full_width' }} section section--full-width-margin section--{{ section.settings.section_width }}">
                   <div
                     class="mega-menu__grid"
                     data-menu-grid-id="{{ list_id }}"
@@ -201,6 +220,8 @@
       {{ block.shopify_attributes }}
       data-hydration-key="header-menu"
       data-hover-style="{{ block_settings.menu_hover_style }}"
+      data-menu-separator="{{ block_settings.menu_separator }}"
+      style="--menu-open-delay: {{ block_settings.menu_open_delay | default: 0 }}ms; --menu-close-delay: {{ block_settings.menu_close_delay | default: 0 }}ms;"
     >
       <div class="header-menu__inner">
         <nav
@@ -929,6 +950,102 @@
     animation: megaMenuFadeIn 0.3s ease forwards;
     animation-delay: 0.3s;
   }
+
+  /* Feature 10: Menu badges */
+  .menu-list__badge {
+    display: inline-flex;
+    align-items: center;
+    font-size: 9px;
+    font-weight: 700;
+    line-height: 1;
+    padding: 2px 6px;
+    border-radius: 3px;
+    margin-left: 6px;
+    background-color: var(--badge-color, #ff0000);
+    color: #fff;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    vertical-align: middle;
+  }
+
+  /* Feature 11: View All link */
+  .mega-menu__view-all {
+    grid-column: 1 / -1;
+    padding-top: var(--padding-md);
+    border-top: 1px solid rgb(var(--color-foreground-rgb) / 0.1);
+    margin-top: var(--padding-sm);
+  }
+
+  .mega-menu__view-all-link {
+    font-family: var(--menu-child-font-family);
+    font-size: var(--menu-child-font-size);
+    color: var(--color-foreground);
+    text-decoration: none;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    transition: opacity 0.2s ease;
+  }
+
+  .mega-menu__view-all-link:hover {
+    opacity: 0.7;
+  }
+
+  /* Feature 15: Mega menu layout variants */
+  .mega-menu--layout-contained {
+    max-width: 1000px;
+    margin-inline: auto;
+  }
+
+  .mega-menu--layout-sidebar_left .mega-menu__grid,
+  .mega-menu--layout-sidebar_right .mega-menu__grid {
+    grid-template-columns: 200px 1fr;
+  }
+
+  .mega-menu--layout-sidebar_right .mega-menu__grid {
+    grid-template-columns: 1fr 200px;
+  }
+
+  /* Feature 17: Menu separators */
+  [data-menu-separator] .menu-list__list-item:not([slot="overflow"]) {
+    position: relative;
+  }
+
+  [data-menu-separator="dot"] .menu-list__list-item:not(:last-child):not([slot="overflow"])::before {
+    content: '';
+    position: absolute;
+    right: calc(-1 * var(--menu-horizontal-gap) / 2);
+    top: 50%;
+    transform: translateY(-50%);
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background-color: currentColor;
+    opacity: 0.3;
+  }
+
+  [data-menu-separator="line"] .menu-list__list-item:not(:last-child):not([slot="overflow"])::before {
+    content: '';
+    position: absolute;
+    right: calc(-1 * var(--menu-horizontal-gap) / 2);
+    top: 50%;
+    transform: translateY(-50%);
+    width: 1px;
+    height: 16px;
+    background-color: currentColor;
+    opacity: 0.2;
+  }
+
+  [data-menu-separator="slash"] .menu-list__list-item:not(:last-child):not([slot="overflow"])::before {
+    content: '/';
+    position: absolute;
+    right: calc(-1 * var(--menu-horizontal-gap) / 2);
+    top: 50%;
+    transform: translate(50%, -50%);
+    opacity: 0.3;
+    font-size: 0.8em;
+  }
 {% endstylesheet %}
 
 {% schema %}
@@ -1235,6 +1352,60 @@
         }
       ],
       "default": "default"
+    },
+    {
+      "type": "select",
+      "id": "mega_menu_layout",
+      "label": "Mega menu layout",
+      "options": [
+        { "value": "full_width", "label": "Full width" },
+        { "value": "contained", "label": "Contained" },
+        { "value": "sidebar_left", "label": "Sidebar left" },
+        { "value": "sidebar_right", "label": "Sidebar right" }
+      ],
+      "default": "full_width"
+    },
+    {
+      "type": "range",
+      "id": "menu_open_delay",
+      "label": "Menu open delay",
+      "min": 0,
+      "max": 300,
+      "step": 50,
+      "unit": "ms",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "menu_close_delay",
+      "label": "Menu close delay",
+      "min": 0,
+      "max": 500,
+      "step": 50,
+      "unit": "ms",
+      "default": 0
+    },
+    {
+      "type": "select",
+      "id": "menu_separator",
+      "label": "Menu item separator",
+      "options": [
+        { "value": "none", "label": "None" },
+        { "value": "dot", "label": "Dot" },
+        { "value": "line", "label": "Line" },
+        { "value": "slash", "label": "Slash" }
+      ],
+      "default": "none"
+    },
+    {
+      "type": "header",
+      "content": "Menu badges"
+    },
+    {
+      "type": "textarea",
+      "id": "menu_badges",
+      "label": "Menu item badges",
+      "info": "One per line. Format: handle:text:color. Example: new-arrivals:NEW:#ff0000"
     },
     {
       "type": "header",
