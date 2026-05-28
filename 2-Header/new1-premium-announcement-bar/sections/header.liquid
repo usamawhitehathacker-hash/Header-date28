@@ -30,6 +30,13 @@
     assign transparent_color_scheme = section.settings.collection_color_scheme
   endif
 
+  if section.settings.enable_transparent_header_all
+    assign transparent = 'always'
+    unless transparent_color_scheme
+      assign transparent_color_scheme = 'default'
+    endunless
+  endif
+
   if section.settings.enable_sticky_header == 'always'
     assign sticky = 'always'
   elsif section.settings.enable_sticky_header == 'scroll-up'
@@ -185,6 +192,8 @@
 
   if section.settings.section_height == 'compact'
     assign header_height_class = ' header--compact'
+  elsif section.settings.section_height == 'large'
+    assign header_height_class = ' header--large'
   endif
 
   if bottom_row_blocks.size > 0 and section.settings.color_scheme_top.settings.background.rgb == section.settings.color_scheme_bottom.settings.background.rgb and section.settings.divider_width == 0
@@ -211,6 +220,10 @@
 
   if section.settings.sticky_shadow
     assign class = class | append: ' header--sticky-shadow'
+  endif
+
+  if section.settings.sticky_hide_bottom_row
+    assign class = class | append: ' header--sticky-hide-bottom'
   endif
 
   # Determine transparent background value
@@ -472,6 +485,8 @@
   style="
     --color-scheme-top-row: rgba({{ section.settings.color_scheme_top.settings.background.rgba }});
     --color-scheme-bottom-row: rgba({{ section.settings.color_scheme_bottom.settings.background.rgba }});
+    --header-custom-padding-top: {{ section.settings.header_padding_top }}px;
+    --header-custom-padding-bottom: {{ section.settings.header_padding_bottom }}px;
     {% if section.settings.actions_display_style == 'text' %}
       --header-actions-font-size: {{ section.settings.actions_font_size | default: '1rem' }};
       --header-actions-font-family: var(--font-{{ section.settings.actions_font | default: 'heading' }}--family);
@@ -558,6 +573,23 @@
     </div>
   {% endif %}
 </header-component>
+
+{% if section.settings.show_scroll_progress %}
+  <div class="scroll-progress-bar color-{{ section.settings.scroll_progress_color_scheme }}" style="--scroll-progress-height: {{ section.settings.scroll_progress_height }}px;" aria-hidden="true">
+    <div class="scroll-progress-bar__fill"></div>
+  </div>
+  <script type="module">
+    const fill = document.querySelector('.scroll-progress-bar__fill');
+    if (fill) {
+      window.addEventListener('scroll', () => {
+        const scrollTop = window.scrollY;
+        const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+        const progress = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+        fill.style.width = progress + '%';
+      }, { passive: true });
+    }
+  </script>
+{% endif %}
 
 <script
   src="{{ 'header.js' | asset_url }}"
@@ -1058,9 +1090,13 @@
     --header-padding: var(--padding-2xs);
   }
 
+  .header.header--large {
+    --header-padding: var(--padding-lg);
+  }
+
   .header__columns {
-    --padding-block-start: var(--header-padding);
-    --padding-block-end: var(--header-padding);
+    --padding-block-start: var(--header-custom-padding-top, var(--header-padding));
+    --padding-block-end: var(--header-custom-padding-bottom, var(--header-padding));
   }
 
   .header:not(.header--compact) .header__row--bottom {
@@ -1412,6 +1448,34 @@
       display: none;
     }
   }
+
+  /* Sticky hides bottom row */
+  .header--sticky-hide-bottom[data-sticky-state='active'] .header__row--bottom {
+    max-height: 0;
+    overflow: hidden;
+    padding-block: 0;
+    border-bottom-width: 0;
+    opacity: 0;
+    transition: max-height 0.3s ease, opacity 0.3s ease, padding 0.3s ease;
+  }
+
+  /* Scroll progress indicator */
+  .scroll-progress-bar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: var(--scroll-progress-height, 3px);
+    z-index: calc(var(--layer-sticky) + 1);
+    background: transparent;
+    pointer-events: none;
+  }
+  .scroll-progress-bar__fill {
+    height: 100%;
+    width: 0%;
+    background-color: var(--color-foreground);
+    transition: width 0.1s linear;
+  }
 {% endstylesheet %}
 
 {% unless request.design_mode %}
@@ -1727,6 +1791,10 @@
         {
           "value": "standard",
           "label": "t:options.standard"
+        },
+        {
+          "value": "large",
+          "label": "t:options.large"
         }
       ],
       "default": "standard"
@@ -1762,6 +1830,32 @@
       "id": "sticky_shadow",
       "label": "t:settings.sticky_shadow",
       "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "sticky_hide_bottom_row",
+      "label": "t:settings.sticky_hide_bottom_row",
+      "default": false
+    },
+    {
+      "type": "range",
+      "id": "header_padding_top",
+      "label": "t:settings.header_padding_top",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "header_padding_bottom",
+      "label": "t:settings.header_padding_bottom",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "default": 16
     },
     {
       "type": "range",
@@ -1911,6 +2005,16 @@
       "label": "t:settings.inverse",
       "default": "primary",
       "visible_if": "{{ section.settings.enable_transparent_header_home or section.settings.enable_transparent_header_product or section.settings.enable_transparent_header_collection }}"
+    },
+    {
+      "type": "header",
+      "content": "t:content.transparent_background"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_transparent_header_all",
+      "label": "t:settings.enable_transparent_header_all",
+      "default": false
     },
     {
       "type": "header",
@@ -2077,6 +2181,32 @@
       "type": "text",
       "id": "header_email",
       "label": "t:settings.header_email"
+    },
+    {
+      "type": "header",
+      "content": "t:content.navigation"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_scroll_progress",
+      "label": "t:settings.show_scroll_progress",
+      "default": false
+    },
+    {
+      "type": "range",
+      "id": "scroll_progress_height",
+      "label": "t:settings.scroll_progress_height",
+      "min": 1,
+      "max": 5,
+      "step": 1,
+      "unit": "px",
+      "default": 3
+    },
+    {
+      "type": "color_scheme",
+      "id": "scroll_progress_color_scheme",
+      "label": "t:settings.scroll_progress_color_scheme",
+      "default": "primary"
     }
   ],
   "presets": []

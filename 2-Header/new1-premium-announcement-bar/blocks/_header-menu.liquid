@@ -113,6 +113,43 @@
                 class="menu-list__submenu-inner"
                 style="{% render 'submenu-font-styles', settings: block_settings %}"
               >
+                {% if block_settings.mega_menu_style == 'tabbed' and link.links != blank %}
+                  <div class="mega-menu--tabbed section section--full-width-margin section--{{ section.settings.section_width }}">
+                    <ul class="mega-menu-tabs__nav list-unstyled" role="tablist">
+                      {% for child in link.links %}
+                        <li role="presentation">
+                          <button
+                            class="mega-menu-tabs__tab{% if forloop.first %} mega-menu-tabs__tab--active{% endif %}"
+                            role="tab"
+                            aria-selected="{% if forloop.first %}true{% else %}false{% endif %}"
+                            aria-controls="tab-panel-{{ forloop.index }}-{{ link.handle }}"
+                            data-tab-index="{{ forloop.index }}"
+                          >
+                            {{ child.title }}
+                          </button>
+                        </li>
+                      {% endfor %}
+                    </ul>
+                    <div class="mega-menu-tabs__panels">
+                      {% for child in link.links %}
+                        <div
+                          class="mega-menu-tabs__panel{% if forloop.first %} mega-menu-tabs__panel--active{% endif %}"
+                          id="tab-panel-{{ forloop.index }}-{{ link.handle }}"
+                          role="tabpanel"
+                          {% unless forloop.first %}hidden{% endunless %}
+                        >
+                          {% if child.links != blank %}
+                            <ul class="mega-menu-tabs__links list-unstyled">
+                              {% for grandchild in child.links %}
+                                <li><a href="{{ grandchild.url }}" class="mega-menu__link">{{ grandchild.title }}</a></li>
+                              {% endfor %}
+                            </ul>
+                          {% endif %}
+                        </div>
+                      {% endfor %}
+                    </div>
+                  </div>
+                {% else %}
                 {% assign list_id = 'MegaMenuList-' | append: forloop.index %}
                 <div class="mega-menu section section--full-width-margin section--{{ section.settings.section_width }}">
                   <div
@@ -132,6 +169,7 @@
                     %}
                   </div>
                 </div>
+                {% endif %}
               </div>
             </div>
           {%- endif -%}
@@ -163,7 +201,7 @@
         <nav
           class="menu-list"
           aria-label="{{ 'accessibility.header_navigation_label' | t }}"
-          style="{% render 'menu-font-styles', settings: block_settings, menu_type: 'mega_menu' %} --menu-horizontal-gap: {{ block_settings.menu_link_gap }}px;"
+          style="{% render 'menu-font-styles', settings: block_settings, menu_type: 'mega_menu' %} --menu-horizontal-gap: {{ block_settings.menu_link_gap }}px; --menu-letter-spacing: {{ block_settings.menu_letter_spacing }}px;{% if block_settings.menu_font_weight != blank %} --menu-top-level-font-weight: {{ block_settings.menu_font_weight }};{% endif %}"
         >
           {% assign class = 'overflow-menu' | append: color_scheme_classes %}
           {% render 'overflow-list',
@@ -183,6 +221,32 @@
         fetchpriority="low"
       ></script>
     </header-menu>
+
+    {% if block_settings.mega_menu_style == 'tabbed' %}
+      <script type="module">
+        document.querySelectorAll('.mega-menu-tabs__tab').forEach(tab => {
+          tab.addEventListener('click', () => {
+            const parent = tab.closest('.mega-menu--tabbed');
+            parent.querySelectorAll('.mega-menu-tabs__tab').forEach(t => {
+              t.classList.remove('mega-menu-tabs__tab--active');
+              t.setAttribute('aria-selected', 'false');
+            });
+            parent.querySelectorAll('.mega-menu-tabs__panel').forEach(p => {
+              p.classList.remove('mega-menu-tabs__panel--active');
+              p.hidden = true;
+            });
+            tab.classList.add('mega-menu-tabs__tab--active');
+            tab.setAttribute('aria-selected', 'true');
+            const panelId = tab.getAttribute('aria-controls');
+            const panel = parent.querySelector('#' + panelId);
+            if (panel) {
+              panel.hidden = false;
+              panel.classList.add('mega-menu-tabs__panel--active');
+            }
+          });
+        });
+      </script>
+    {% endif %}
 {% endcase %}
 
 {% style %}
@@ -719,6 +783,56 @@
     text-decoration-color: currentColor;
     transition: text-decoration-color 0.3s ease;
   }
+
+  /* Menu letter spacing */
+  .menu-list__link {
+    letter-spacing: var(--menu-letter-spacing, 0px);
+  }
+
+  /* Tabbed mega menu */
+  .mega-menu--tabbed {
+    display: grid;
+    grid-template-columns: 200px 1fr;
+    gap: var(--gap-xl);
+    width: 100%;
+    min-height: 200px;
+  }
+  .mega-menu-tabs__nav {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-2xs);
+    border-right: 1px solid var(--color-border);
+    padding-right: var(--padding-lg);
+  }
+  .mega-menu-tabs__tab {
+    all: unset;
+    cursor: pointer;
+    padding: var(--padding-xs) var(--padding-sm);
+    border-radius: var(--style-border-radius-buttons-primary);
+    font-family: var(--menu-child-font-family);
+    font-size: var(--menu-child-font-size);
+    color: var(--color-foreground);
+    text-align: left;
+    transition: background-color 0.2s ease;
+  }
+  .mega-menu-tabs__tab:hover {
+    background-color: rgb(var(--color-foreground-rgb) / 0.05);
+  }
+  .mega-menu-tabs__tab--active {
+    background-color: rgb(var(--color-foreground-rgb) / 0.08);
+    font-weight: 600;
+  }
+  .mega-menu-tabs__panel {
+    padding: var(--padding-xs) 0;
+  }
+  .mega-menu-tabs__panel[hidden] {
+    display: none;
+  }
+  .mega-menu-tabs__links {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: var(--gap-xs);
+  }
 {% endstylesheet %}
 
 {% schema %}
@@ -969,8 +1083,82 @@
       "default": 20
     },
     {
+      "type": "range",
+      "id": "menu_letter_spacing",
+      "label": "t:settings.menu_letter_spacing",
+      "min": 0,
+      "max": 5,
+      "step": 0.5,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "select",
+      "id": "menu_font_weight",
+      "label": "t:settings.menu_font_weight",
+      "options": [
+        {
+          "value": "",
+          "label": "t:options.default"
+        },
+        {
+          "value": "300",
+          "label": "t:options.light"
+        },
+        {
+          "value": "400",
+          "label": "t:options.normal"
+        },
+        {
+          "value": "500",
+          "label": "t:options.medium"
+        },
+        {
+          "value": "600",
+          "label": "t:options.semi_bold"
+        },
+        {
+          "value": "700",
+          "label": "t:options.bold"
+        }
+      ],
+      "default": ""
+    },
+    {
+      "type": "select",
+      "id": "mega_menu_style",
+      "label": "t:settings.mega_menu_style",
+      "options": [
+        {
+          "value": "default",
+          "label": "t:options.default"
+        },
+        {
+          "value": "tabbed",
+          "label": "t:options.tabbed"
+        }
+      ],
+      "default": "default"
+    },
+    {
       "type": "header",
       "content": "t:content.mobile_layout"
+    },
+    {
+      "type": "select",
+      "id": "mobile_menu_style",
+      "label": "t:settings.mobile_menu_style",
+      "options": [
+        {
+          "value": "drawer",
+          "label": "t:options.drawer"
+        },
+        {
+          "value": "fullscreen",
+          "label": "t:options.fullscreen"
+        }
+      ],
+      "default": "drawer"
     },
     {
       "type": "checkbox",

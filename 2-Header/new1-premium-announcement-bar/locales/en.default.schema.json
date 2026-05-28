@@ -756,7 +756,10 @@
     "with_hints": "With hints",
     "below_media": "Below media",
     "header_actions": "Header actions",
-    "utility_bar": "Utility bar"
+    "utility_bar": "Utility bar",
+    "fullscreen": "Full screen",
+    "tabbed": "Tabbed",
+    "semi_bold": "Semi-bold"
   },
   "settings": {
     "accordion": "Accordion",
@@ -1204,7 +1207,18 @@
     "utility_phone": "Phone number",
     "utility_email": "Email address",
     "utility_text": "Custom text",
-    "wishlist_link": "Wishlist page link"
+    "wishlist_link": "Wishlist page link",
+    "header_padding_top": "Header top padding",
+    "header_padding_bottom": "Header bottom padding",
+    "menu_letter_spacing": "Letter spacing",
+    "menu_font_weight": "Font weight",
+    "sticky_hide_bottom_row": "Hide bottom row when sticky",
+    "enable_transparent_header_all": "Transparent on all pages",
+    "show_scroll_progress": "Show scroll progress",
+    "scroll_progress_height": "Progress bar height",
+    "scroll_progress_color_scheme": "Progress bar color scheme",
+    "mobile_menu_style": "Mobile menu style",
+    "mega_menu_style": "Mega menu style"
   },
   "text_defaults": {
     "accordion_heading": "Accordion heading",

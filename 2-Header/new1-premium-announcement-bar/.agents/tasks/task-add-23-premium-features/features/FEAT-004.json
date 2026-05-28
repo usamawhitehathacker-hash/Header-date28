@@ -1,0 +1,40 @@
+{
+  "id": "FEAT-004",
+  "type": "feat",
+  "description": "Add low-priority features 15-23: Header padding control, large height option, letter spacing, font weight, sticky hides bottom row, transparent on all pages, scroll progress indicator, full-screen mobile menu, and tabbed mega menu. These span sections/header.liquid, blocks/_header-menu.liquid, and snippets/header-drawer.liquid.",
+  "status": "in_progress",
+  "steps": [
+    "Step 1 - Header Padding Control (Feature #15): In sections/header.liquid schema, add range settings 'header_padding_top' and 'header_padding_bottom' with min: 0, max: 40, step: 2, unit: px, default: 16. In the header-component style attribute, set --header-padding-top and --header-padding-bottom from these settings. Update the {% stylesheet %} to use these variables for .header__columns padding-block-start and padding-block-end instead of the generic --header-padding when custom values are set.",
+    "Step 2 - Header Height Large Option (Feature #16): In sections/header.liquid schema, modify the existing 'section_height' select setting to add a third option: { value: 'large', label: 't:options.large' }. In the liquid logic, add: if section.settings.section_height == 'large' assign header_height_class = ' header--large'. Add CSS: .header.header--large { --header-padding: var(--padding-lg); }",
+    "Step 3 - Letter Spacing Control (Feature #17): In blocks/_header-menu.liquid schema, add a range setting 'menu_letter_spacing' with min: 0, max: 5, step: 0.5, unit: px, default: 0. In the menu-list nav element's style attribute or via the menu-font-styles snippet, add letter-spacing using this value. Apply it via CSS variable --menu-letter-spacing set on the header-menu element.",
+    "Step 4 - Menu Font Weight Control (Feature #18): In blocks/_header-menu.liquid schema, add a select setting 'menu_font_weight' with options: 300 (Light), 400 (Normal), 500 (Medium), 600 (Semi-bold), 700 (Bold). Default: inherit (empty string means inherit from font). Apply via CSS variable --menu-top-level-font-weight override in the menu-list element style.",
+    "Step 5 - Sticky Hides Bottom Row (Feature #19): In sections/header.liquid, add a checkbox setting 'sticky_hide_bottom_row' (default false). Add CSS: .header--sticky-hide-bottom[data-sticky-state='active'] .header__row--bottom { max-height: 0; overflow: hidden; padding: 0; border: 0; opacity: 0; transition: max-height var(--animation-speed), opacity var(--animation-speed), padding var(--animation-speed); }. Conditionally add class 'header--sticky-hide-bottom' when enabled.",
+    "Step 6 - Transparent on ALL Pages (Feature #20): In sections/header.liquid schema, add a checkbox 'enable_transparent_header_all' (default false). In the liquid logic at the top, add a check: if section.settings.enable_transparent_header_all, assign transparent = 'always' regardless of template. Place this check before the existing per-template transparent checks so it takes priority.",
+    "Step 7 - Scroll Progress Indicator (Feature #21): In sections/header.liquid, add settings: show_scroll_progress (checkbox, default false), scroll_progress_color (color, default #000), scroll_progress_height (range 1-5, step 1, default 3). After the header-component closing tag, render a progress bar div with class 'scroll-progress-bar'. Add CSS for it (position fixed, top 0, height from setting, width controlled by --scroll-progress CSS variable, background-color from setting, z-index above header, transition width). Add a <script type=module> inline that listens to window scroll event and updates --scroll-progress as percentage of document scroll.",
+    "Step 8 - Full-Screen Mobile Menu (Feature #22): In blocks/_header-menu.liquid schema, add a select setting 'mobile_menu_style' with options: drawer (default), fullscreen. In snippets/header-drawer.liquid, conditionally add a class 'menu-drawer--fullscreen' when the setting is fullscreen. Add CSS in header-drawer's stylesheet: .menu-drawer--fullscreen { position: fixed; inset: 0; width: 100vw; height: 100vh; display: flex; flex-direction: column; justify-content: center; align-items: center; }. Add animation (fade + scale) for the fullscreen menu open state.",
+    "Step 9 - Tabbed Mega Menu (Feature #23): In blocks/_header-menu.liquid schema, add a select setting 'mega_menu_style' with options: default, tabbed. Default: default. When 'tabbed' is selected, modify the mega menu submenu rendering: instead of showing all columns at once, render vertical tabs on the left (one tab per parent link.links item) and content on the right that shows/hides based on active tab. Add CSS for the tabbed layout: .mega-menu--tabbed { display: grid; grid-template-columns: 200px 1fr; }. Add minimal JS (inline <script type=module>) that handles tab click to show/hide content panels. The tabs should be styled as a vertical list with active state highlighting.",
+    "Step 10 - Add translation keys: Add to en.default.schema.json all new keys: settings.header_padding_top, settings.header_padding_bottom, settings.menu_letter_spacing, settings.menu_font_weight, settings.sticky_hide_bottom_row, settings.enable_transparent_header_all, settings.show_scroll_progress, settings.scroll_progress_color, settings.scroll_progress_height, settings.mobile_menu_style, settings.mega_menu_style, options.fullscreen, options.tabbed, options.drawer, options.light, options.semi_bold. Add to en.default.json if any runtime text is needed."
+  ],
+  "acceptance_criteria": [
+    "sections/header.liquid has header_padding_top and header_padding_bottom range settings (0-40, step 2)",
+    "section_height setting in sections/header.liquid now has 3 options: compact, standard, large",
+    "blocks/_header-menu.liquid has menu_letter_spacing range (0-5, step 0.5) and menu_font_weight select",
+    "sections/header.liquid has sticky_hide_bottom_row checkbox with CSS that hides bottom row when sticky",
+    "sections/header.liquid has enable_transparent_header_all checkbox",
+    "Scroll progress bar div renders after header-component with associated JS and CSS",
+    "snippets/header-drawer.liquid supports 'menu-drawer--fullscreen' class with fullscreen CSS",
+    "blocks/_header-menu.liquid has mega_menu_style setting with default/tabbed options",
+    "All range settings satisfy (max-min)/step <= 100: padding (40-0)/2=20 OK; letter_spacing (5-0)/0.5=10 OK; progress_height (5-1)/1=4 OK"
+  ],
+  "verification": [
+    "Run: grep -n 'header_padding_top\\|header_padding_bottom' sections/header.liquid",
+    "Run: grep -n 'large' sections/header.liquid to confirm large height option",
+    "Run: grep -n 'menu_letter_spacing\\|menu_font_weight' blocks/_header-menu.liquid",
+    "Run: grep -n 'sticky_hide_bottom_row\\|transparent_header_all' sections/header.liquid",
+    "Run: grep -n 'scroll-progress' sections/header.liquid",
+    "Run: grep -n 'fullscreen' snippets/header-drawer.liquid",
+    "Run: grep -n 'mega_menu_style\\|tabbed' blocks/_header-menu.liquid"
+  ],
+  "blocked_reason": null,
+  "findings": ""
+}
