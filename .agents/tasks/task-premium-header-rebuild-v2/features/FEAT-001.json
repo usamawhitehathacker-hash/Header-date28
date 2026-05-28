@@ -1,0 +1,30 @@
+{
+  "id": "FEAT-001",
+  "type": "feat",
+  "description": "Rebuild all 6 snippet files from scratch: header-row.liquid, menu-font-styles.liquid, submenu-font-styles.liquid, util-mega-menu-img-sizes-attr.liquid, overflow-list.liquid, mega-menu-list.liquid. These are the foundational building blocks used by the header blocks and sections.",
+  "status": "in_progress",
+  "steps": [
+    "Rebuild snippets/header-row.liquid - Three-column responsive grid layout with left/center/right positioning. Accepts row, order, settings, and captured HTML params (first, logo, menu, actions, localization, search, drawer_search). Uses liquid logic to distribute items based on settings[item_position] and settings[item_row]. Output 3 div.header__column elements.",
+    "Rebuild snippets/menu-font-styles.liquid - Derives CSS variables for 1st level menu items from block settings. Accepts settings object and menu_type param. Outputs --menu-top-level-font-family, --menu-top-level-font-size-desktop, --menu-top-level-font-style, --menu-top-level-font-weight, --menu-top-level-font-case, --menu-top-level-font-size, --menu-top-level-font-line-height, --menu-top-level-font-color variables. Uses different sizes for drawer vs mega_menu types.",
+    "Rebuild snippets/submenu-font-styles.liquid - Derives CSS variables for 2nd/3rd level menu items. Accepts settings object. Outputs --menu-parent-* and --menu-child-* font variables. Uses settings.menu_font_style (regular/inverse/inverse_large) to determine sizes and color hierarchy.",
+    "Rebuild snippets/util-mega-menu-img-sizes-attr.liquid - Calculates responsive sizes attribute for mega menu images. Accepts menu_content_type, settings, grid_columns, grid_columns_tablet, grid_columns_collection_images, parent_links_size, columns_per_item. Returns sizes string with breakpoints for large/desktop/tablet viewports. Early exit for featured_collections (300px).",
+    "Rebuild snippets/overflow-list.liquid - Web Component wrapper using shadow DOM with declarative shadow root (shadowrootmode=open). Accepts children, class, attributes, minimum-items, ref, data-testid, more-attributes, more-button-attributes. Renders overflow-list element with template containing stylesheet link, ul with slots (default, more[hidden], placeholder[hidden]), and overflow div.",
+    "Rebuild snippets/mega-menu-list.liquid - Complex mega menu content renderer. Accepts parent_link, id, grid_columns_count, grid_columns_count_tablet, grid_columns_count_collection_images, menu_content_type, content_aspect_ratio, image_border_radius, section. Handles 4 content modes: text, collection_images, featured_products, featured_collections. Implements column spanning logic, eager loading checks, grid column calculation, and renders resource-card snippets for featured content."
+  ],
+  "acceptance_criteria": [
+    "All 6 snippet files exist at correct paths under /projects/sandbox/Header-date28/2-Header/new1-premium-announcement-bar/snippets/",
+    "header-row.liquid correctly distributes items into left/center/right columns based on order and position settings",
+    "menu-font-styles.liquid outputs correct CSS custom properties for both drawer and mega_menu types",
+    "submenu-font-styles.liquid handles all 3 menu_font_style variants (regular/inverse/inverse_large) with correct size and color mappings",
+    "util-mega-menu-img-sizes-attr.liquid calculates responsive sizes for all 3 page_width variants (narrow/normal/wide)",
+    "overflow-list.liquid uses declarative shadow DOM with shadowrootmode=open attribute",
+    "mega-menu-list.liquid handles all 4 content types with proper grid calculations and eager loading logic"
+  ],
+  "verification": [
+    "Check each file exists: ls -la /projects/sandbox/Header-date28/2-Header/new1-premium-announcement-bar/snippets/{header-row,menu-font-styles,submenu-font-styles,util-mega-menu-img-sizes-attr,overflow-list,mega-menu-list}.liquid",
+    "Verify no Liquid syntax errors (check for unmatched tags): grep -c '{%' and '%}' counts should match in each file",
+    "Verify JSON-like structures in schema are valid"
+  ],
+  "blocked_reason": null,
+  "findings": ""
+}
