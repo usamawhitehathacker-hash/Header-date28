@@ -106,7 +106,7 @@
           <a
             href="{{ link.url }}"
             data-skip-node-update="true"
-            class="menu-list__link{% if link.active %} menu-list__link--active{% endif %}"
+            class="menu-list__link{% if link.active %} menu-list__link--active{% endif %}{% if block_settings.highlighted_menu_handle != blank and link.handle == block_settings.highlighted_menu_handle %} menu-list__link--highlighted{% endif %}"
             {%- if link.links != blank -%}
               aria-controls="submenu-{{ forloop.index }}"
               aria-haspopup="true"
@@ -221,7 +221,7 @@
       data-hydration-key="header-menu"
       data-hover-style="{{ block_settings.menu_hover_style }}"
       data-menu-separator="{{ block_settings.menu_separator }}"
-      style="--menu-open-delay: {{ block_settings.menu_open_delay | default: 0 }}ms; --menu-close-delay: {{ block_settings.menu_close_delay | default: 0 }}ms;"
+      style="--menu-open-delay: {{ block_settings.menu_open_delay | default: 0 }}ms; --menu-close-delay: {{ block_settings.menu_close_delay | default: 0 }}ms; --menu-highlight-color: {{ block_settings.highlight_color | default: '#e53e3e' }};"
     >
       <div class="header-menu__inner">
         <nav
@@ -1046,6 +1046,19 @@
     opacity: 0.3;
     font-size: 0.8em;
   }
+
+  /* Feature 29: Highlighted menu item */
+  .menu-list__link--highlighted .menu-list__link-title {
+    color: var(--menu-highlight-color, #e53e3e);
+  }
+
+  .menu-list__link--highlighted .menu-list__link-arrow {
+    color: var(--menu-highlight-color, #e53e3e);
+  }
+
+  .menu-list__link--highlighted .menu-list__badge {
+    background-color: var(--menu-highlight-color, #e53e3e);
+  }
 {% endstylesheet %}
 
 {% schema %}
@@ -1184,6 +1197,22 @@
         }
       ],
       "default": "none"
+    },
+    {
+      "type": "header",
+      "content": "Featured menu item"
+    },
+    {
+      "type": "text",
+      "id": "highlighted_menu_handle",
+      "label": "Highlighted item handle",
+      "info": "URL handle of the menu item to highlight (e.g., sale)"
+    },
+    {
+      "type": "color",
+      "id": "highlight_color",
+      "label": "Highlight color",
+      "default": "#e53e3e"
     },
     {
       "type": "header",

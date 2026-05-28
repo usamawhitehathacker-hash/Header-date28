@@ -226,6 +226,14 @@
     assign class = class | append: ' header--sticky-hide-bottom'
   endif
 
+  if section.settings.enable_glassmorphism
+    assign class = class | append: ' header--glassmorphism'
+  endif
+
+  if section.settings.enable_gradient_border
+    assign class = class | append: ' header--gradient-border'
+  endif
+
   # Determine transparent background value
   assign top_transparent = false
   assign bottom_transparent = false
@@ -492,6 +500,9 @@
       --header-actions-font-family: var(--font-{{ section.settings.actions_font | default: 'heading' }}--family);
       --header-actions-font-weight: var(--font-{{ section.settings.actions_font | default: 'heading' }}--weight);
       --header-actions-text-case: {{ section.settings.actions_text_case | default: 'none' }};
+    {% endif %}
+    {% if section.settings.enable_gradient_border and section.settings.gradient_border_colors != blank %}
+      --gradient-border-colors: {{ section.settings.gradient_border_colors }};
     {% endif %}
   "
 >
@@ -1476,6 +1487,39 @@
     background-color: var(--color-foreground);
     transition: width 0.1s linear;
   }
+
+  /* Feature 26: Glassmorphism header */
+  .header--glassmorphism .header__row {
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    background-color: rgb(var(--color-background-rgb) / 0.75);
+  }
+
+  .header--glassmorphism .header__row--top {
+    border-bottom-color: rgb(var(--color-foreground-rgb) / 0.08);
+  }
+
+  /* Feature 27: Animated gradient border */
+  .header--gradient-border .header__row:last-child::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--gradient-border-colors, #ff0080, #7928ca, #ff0080));
+    background-size: 200% 100%;
+    animation: gradientBorderSlide 3s linear infinite;
+  }
+
+  .header--gradient-border .header__row:last-child {
+    position: relative;
+  }
+
+  @keyframes gradientBorderSlide {
+    0% { background-position: 0% 50%; }
+    100% { background-position: 200% 50%; }
+  }
 {% endstylesheet %}
 
 {% unless request.design_mode %}
@@ -1836,6 +1880,52 @@
       "id": "sticky_hide_bottom_row",
       "label": "t:settings.sticky_hide_bottom_row",
       "default": false
+    },
+    {
+      "type": "header",
+      "content": "Visual effects"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_glassmorphism",
+      "label": "Enable glassmorphism effect",
+      "info": "Frosted glass effect on header background",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_gradient_border",
+      "label": "Animated gradient border",
+      "info": "Animated color line at bottom of header",
+      "default": false
+    },
+    {
+      "type": "text",
+      "id": "gradient_border_colors",
+      "label": "Gradient colors",
+      "info": "Comma-separated hex colors",
+      "default": "#ff0080, #7928ca, #ff0080",
+      "visible_if": "{{ section.settings.enable_gradient_border }}"
+    },
+    {
+      "type": "header",
+      "content": "Search"
+    },
+    {
+      "type": "select",
+      "id": "search_overlay_style",
+      "label": "Search overlay style",
+      "options": [
+        { "value": "modal", "label": "Modal (centered)" },
+        { "value": "fullscreen", "label": "Full screen" }
+      ],
+      "default": "modal"
+    },
+    {
+      "type": "textarea",
+      "id": "popular_searches",
+      "label": "Popular searches",
+      "info": "One search term per line. Displayed below search input."
     },
     {
       "type": "range",

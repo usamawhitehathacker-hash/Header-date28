@@ -19,6 +19,7 @@
 <dialog-component
   id="search-modal"
   class="search-modal"
+  data-search-style="fullscreen"
   {{ block.shopify_attributes }}
 >
   <dialog
@@ -108,6 +109,23 @@
             </span>
           </button>
         </div>
+
+        {% if section.settings.popular_searches != blank %}
+          <div class="search-popular" ref="popularSearches">
+            <span class="search-popular__title">{{ 'content.popular_searches' | t | default: 'Popular searches' }}</span>
+            <div class="search-popular__list">
+              {% assign popular_terms = section.settings.popular_searches | split: newline %}
+              {% for term in popular_terms %}
+                {% assign term_stripped = term | strip %}
+                {% if term_stripped != blank %}
+                  <a href="{{ routes.search_url }}?q={{ term_stripped | url_encode }}" class="search-popular__term">
+                    {{ term_stripped }}
+                  </a>
+                {% endif %}
+              {% endfor %}
+            </div>
+          </div>
+        {% endif %}
 
         <div class="predictive-search-form__content-wrapper">
           <div
@@ -513,5 +531,93 @@
   .predictive-search__close-modal-button:hover {
     --button-color: var(--color-foreground);
     --button-background-color: transparent;
+  }
+
+  /* Feature 30: Full-screen search overlay */
+  .search-modal[data-search-style="fullscreen"] .search-modal__content {
+    width: 100dvw;
+    height: 100dvh;
+    max-width: 100dvw;
+    max-height: 100dvh;
+    margin: 0;
+    border-radius: 0;
+    border: none;
+    box-shadow: none;
+  }
+
+  .search-modal[data-search-style="fullscreen"] predictive-search-component {
+    height: 100%;
+    align-items: flex-start;
+    padding-top: 12vh;
+    max-width: 700px;
+    margin-inline: auto;
+  }
+
+  .search-modal[data-search-style="fullscreen"] .predictive-search-form__content {
+    max-height: calc(100dvh - 200px);
+  }
+
+  .search-modal[data-search-style="fullscreen"] .predictive-search-form__header {
+    border: none;
+    border-bottom: 2px solid var(--color-foreground);
+    border-radius: 0;
+    padding-inline: 0;
+  }
+
+  .search-modal[data-search-style="fullscreen"] .search-input {
+    font-size: var(--font-size--xl);
+    padding-block: var(--padding-md);
+  }
+
+  /* Feature 31: Popular searches */
+  .search-popular {
+    padding: var(--padding-md) var(--padding-lg);
+    border-bottom: 1px solid rgb(var(--color-foreground-rgb) / 0.08);
+  }
+
+  .search-popular__title {
+    display: block;
+    font-size: var(--font-size--xs);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    opacity: 0.6;
+    margin-bottom: var(--padding-xs);
+    font-weight: 600;
+  }
+
+  .search-popular__list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--gap-xs);
+  }
+
+  .search-popular__term {
+    display: inline-flex;
+    padding: var(--padding-2xs) var(--padding-sm);
+    border: 1px solid rgb(var(--color-foreground-rgb) / 0.15);
+    border-radius: 20px;
+    font-size: var(--font-size--sm);
+    text-decoration: none;
+    color: var(--color-foreground);
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+  }
+
+  .search-popular__term:hover {
+    background-color: rgb(var(--color-foreground-rgb) / 0.05);
+    border-color: rgb(var(--color-foreground-rgb) / 0.3);
+  }
+
+  /* Feature 32: Search input expand animation */
+  .search-input {
+    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.3s ease;
+  }
+
+  .search-input:focus {
+    transform: scale(1.01);
+  }
+
+  .predictive-search-form__header-inner:focus-within {
+    box-shadow: 0 4px 16px rgb(0 0 0 / 0.06);
+    transition: box-shadow 0.3s ease;
   }
 {% endstylesheet %}
