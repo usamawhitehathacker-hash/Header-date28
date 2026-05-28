@@ -157,6 +157,7 @@
       class="header-menu"
       {{ block.shopify_attributes }}
       data-hydration-key="header-menu"
+      data-hover-style="{{ block_settings.menu_hover_style }}"
     >
       <div class="header-menu__inner">
         <nav
@@ -667,6 +668,57 @@
   .mega-menu__submenu {
     display: contents;
   }
+
+  /* Menu hover style: underline */
+  [data-hover-style="underline"] .menu-list__link-title {
+    position: relative;
+  }
+
+  [data-hover-style="underline"] .menu-list__link-title::after {
+    content: '';
+    position: absolute;
+    bottom: -2px;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background-color: currentColor;
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 0.3s ease;
+  }
+
+  [data-hover-style="underline"] .menu-list__list-item:hover .menu-list__link-title::after {
+    transform: scaleX(1);
+  }
+
+  /* Menu hover style: highlight */
+  [data-hover-style="highlight"] .menu-list__list-item:hover .menu-list__link-title {
+    background-color: rgb(var(--color-foreground-rgb) / 0.08);
+    border-radius: var(--style-border-radius-button, 4px);
+    transition: background-color 0.3s ease;
+  }
+
+  /* Menu hover style: fade */
+  [data-hover-style="fade"] .menu-list__list-item:not(:hover) .menu-list__link {
+    opacity: var(--opacity-subdued-text);
+    transition: opacity 0.3s ease;
+  }
+
+  [data-hover-style="fade"] .menu-list:hover .menu-list__list-item:not(:hover) .menu-list__link {
+    opacity: var(--opacity-subdued-text);
+  }
+
+  [data-hover-style="fade"] .menu-list:hover .menu-list__list-item:hover .menu-list__link {
+    opacity: 1;
+  }
+
+  /* Submenu link hover underline */
+  .mega-menu__link:hover span {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    text-decoration-color: currentColor;
+    transition: text-decoration-color 0.3s ease;
+  }
 {% endstylesheet %}
 
 {% schema %}
@@ -774,6 +826,34 @@
         {
           "value": "uppercase",
           "label": "t:options.uppercase"
+        }
+      ],
+      "default": "none"
+    },
+    {
+      "type": "header",
+      "content": "t:content.hover_effects"
+    },
+    {
+      "type": "select",
+      "id": "menu_hover_style",
+      "label": "t:settings.menu_hover_style",
+      "options": [
+        {
+          "value": "none",
+          "label": "t:options.none"
+        },
+        {
+          "value": "underline",
+          "label": "t:options.underline"
+        },
+        {
+          "value": "highlight",
+          "label": "t:options.highlight"
+        },
+        {
+          "value": "fade",
+          "label": "t:options.fade"
         }
       ],
       "default": "none"

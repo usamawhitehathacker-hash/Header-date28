@@ -66,6 +66,15 @@
   endcapture
   # theme-check-enable UniqueStaticBlockId
 
+  # Split navigation: when menu_layout is 'split' and logo is center,
+  # capture separate left and right menu halves
+  assign menu_left = ''
+  assign menu_right = ''
+  if section.settings.menu_layout == 'split' and section.settings.logo_position == 'center'
+    assign menu_left = menu
+    assign menu_right = menu
+  endif
+
   capture actions
     render 'header-actions', customer_account_menu: section.settings.customer_account_menu, display_style: section.settings.actions_display_style, section: section
   endcapture
@@ -98,6 +107,11 @@
       endif
     endif
   endif
+  # Override order for split navigation layout
+  if section.settings.menu_layout == 'split' and section.settings.logo_position == 'center'
+    assign order = 'menu_left,logo,menu_right,search,drawer_search,actions'
+  endif
+
   capture search
     render 'search', style: search_style, class: search_class, display_style: section.settings.actions_display_style
   endcapture
@@ -372,6 +386,8 @@
         first: first,
         logo: logo,
         menu: menu,
+        menu_left: menu_left,
+        menu_right: menu_right,
         actions: actions,
         localization: localization_markup,
         search: search,
@@ -1193,6 +1209,22 @@
         }
       ],
       "default": "top"
+    },
+    {
+      "type": "select",
+      "id": "menu_layout",
+      "label": "t:settings.menu_layout",
+      "options": [
+        {
+          "value": "default",
+          "label": "t:options.default"
+        },
+        {
+          "value": "split",
+          "label": "t:options.split"
+        }
+      ],
+      "default": "default"
     },
     {
       "type": "header",

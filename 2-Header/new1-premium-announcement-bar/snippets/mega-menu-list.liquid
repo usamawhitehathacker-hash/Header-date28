@@ -349,3 +349,9 @@
       </ul>
     </span>
 {% endcase %}
+
+{% if promo_content != blank %}
+  <div class="mega-menu__promo-column mega-menu__column">
+    {{ promo_content }}
+  </div>
+{% endif %}
