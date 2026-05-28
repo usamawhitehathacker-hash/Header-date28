@@ -2,7 +2,7 @@
   "id": "FEAT-001",
   "type": "feat",
   "description": "Add high-priority features 1-4: Menu hover effects, submenu link hover underline, mega menu promo banner block, and split navigation layout. These modify blocks/_header-menu.liquid, snippets/mega-menu-list.liquid, snippets/header-row.liquid, and sections/header.liquid schema.",
-  "status": "in_progress",
+  "status": "completed",
   "steps": [
     "Step 1 - Menu Hover Effect (Feature #1): In blocks/_header-menu.liquid, add a new schema setting 'menu_hover_style' (select) with options: none, underline, highlight, fade. Default: none. Add CSS in the existing {% stylesheet %} block for each hover style: 'underline' adds a pseudo-element sliding from left on hover with transform scaleX transition; 'highlight' adds a subtle background color on hover; 'fade' reduces opacity of non-hovered items (already partially exists). Apply the hover style via a CSS class on the menu-list element based on block_settings.menu_hover_style. Add a data attribute like data-hover-style to header-menu element.",
     "Step 2 - Submenu Link Hover Underline (Feature #2): In blocks/_header-menu.liquid's {% stylesheet %}, add CSS for .mega-menu__link that applies a smooth underline on hover using text-decoration with transition, or a pseudo-element ::after with scaleX transform. The underline should slide in from left with 0.3s ease transition.",
@@ -30,5 +30,5 @@
     "Verify JSON schema blocks are valid by checking opening/closing braces match"
   ],
   "blocked_reason": null,
-  "findings": ""
+  "findings": "All schema JSON validated correctly. The en.default.schema.json file uses JSONC format with both block comments and line comments. Translation keys for the new settings (menu_hover_style, menu_layout) and options (fade, highlight, split) were added alphabetically. The promo block uses promo_content parameter passed from parent to mega-menu-list.liquid."
 }
