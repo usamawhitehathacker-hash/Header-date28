@@ -310,6 +310,117 @@
   }
 </script>
 
+{% if section.settings.enable_utility_bar %}
+  <div class="header-utility-bar color-{{ section.settings.utility_bar_color_scheme }}">
+    <div class="header-utility-bar__inner section section--{{ section.settings.section_width }}">
+      {% if section.settings.utility_phone != blank %}
+        <a href="tel:{{ section.settings.utility_phone | escape }}" class="header-utility-bar__item">
+          <span class="svg-wrapper">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
+            </svg>
+          </span>
+          <span>{{ section.settings.utility_phone }}</span>
+        </a>
+      {% endif %}
+      {% if section.settings.utility_email != blank %}
+        <a href="mailto:{{ section.settings.utility_email | escape }}" class="header-utility-bar__item">
+          <span class="svg-wrapper">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
+              <polyline points="22,6 12,13 2,6"/>
+            </svg>
+          </span>
+          <span>{{ section.settings.utility_email }}</span>
+        </a>
+      {% endif %}
+      {% if section.settings.utility_text != blank %}
+        <span class="header-utility-bar__text">{{ section.settings.utility_text }}</span>
+      {% endif %}
+      {% if section.settings.show_social_icons and section.settings.social_position == 'utility_bar' %}
+        <div class="header-utility-bar__social">
+          {% if settings.social_instagram_link != blank %}
+            <a href="{{ settings.social_instagram_link }}" aria-label="Instagram" target="_blank" rel="noopener">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="2" width="20" height="20" rx="5" ry="5"/>
+                <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/>
+                <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/>
+              </svg>
+            </a>
+          {% endif %}
+          {% if settings.social_facebook_link != blank %}
+            <a href="{{ settings.social_facebook_link }}" aria-label="Facebook" target="_blank" rel="noopener">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/>
+              </svg>
+            </a>
+          {% endif %}
+          {% if settings.social_tiktok_link != blank %}
+            <a href="{{ settings.social_tiktok_link }}" aria-label="TikTok" target="_blank" rel="noopener">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5"/>
+              </svg>
+            </a>
+          {% endif %}
+          {% if settings.social_twitter_link != blank %}
+            <a href="{{ settings.social_twitter_link }}" aria-label="Twitter" target="_blank" rel="noopener">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 4l11.733 16h4.267l-11.733-16z"/>
+                <path d="M4 20l6.768-6.768M15.232 10.768L20 4"/>
+              </svg>
+            </a>
+          {% endif %}
+          {% if settings.social_youtube_link != blank %}
+            <a href="{{ settings.social_youtube_link }}" aria-label="YouTube" target="_blank" rel="noopener">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M22.54 6.42a2.78 2.78 0 0 0-1.94-2C18.88 4 12 4 12 4s-6.88 0-8.6.46a2.78 2.78 0 0 0-1.94 2A29 29 0 0 0 1 11.75a29 29 0 0 0 .46 5.33A2.78 2.78 0 0 0 3.4 19.1c1.72.46 8.6.46 8.6.46s6.88 0 8.6-.46a2.78 2.78 0 0 0 1.94-2 29 29 0 0 0 .46-5.25 29 29 0 0 0-.46-5.33z"/>
+                <polygon points="9.75 15.02 15.5 11.75 9.75 8.48 9.75 15.02"/>
+              </svg>
+            </a>
+          {% endif %}
+          {% if settings.social_pinterest_link != blank %}
+            <a href="{{ settings.social_pinterest_link }}" aria-label="Pinterest" target="_blank" rel="noopener">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M8 12a4 4 0 1 1 4 4"/>
+                <path d="M12 16l-2 6"/>
+                <circle cx="12" cy="12" r="10"/>
+              </svg>
+            </a>
+          {% endif %}
+        </div>
+      {% endif %}
+    </div>
+  </div>
+{% endif %}
+
+{% if section.settings.enable_utility_bar == false and section.settings.show_phone_in_header %}
+  <div class="header-utility-bar header-utility-bar--inline color-{{ section.settings.color_scheme_top }}">
+    <div class="header-utility-bar__inner section section--{{ section.settings.section_width }}">
+      {% if section.settings.header_phone_number != blank %}
+        <a href="tel:{{ section.settings.header_phone_number | escape }}" class="header-utility-bar__item">
+          <span class="svg-wrapper">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
+            </svg>
+          </span>
+          <span>{{ section.settings.header_phone_number }}</span>
+        </a>
+      {% endif %}
+      {% if section.settings.header_email != blank %}
+        <a href="mailto:{{ section.settings.header_email | escape }}" class="header-utility-bar__item">
+          <span class="svg-wrapper">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
+              <polyline points="22,6 12,13 2,6"/>
+            </svg>
+          </span>
+          <span>{{ section.settings.header_email }}</span>
+        </a>
+      {% endif %}
+    </div>
+  </div>
+{% endif %}
+
 <header-component
   id="header-component"
   class="{{ class }}"
@@ -1129,6 +1240,88 @@
     font-family: var(--menu-localization-font);
     font-size: var(--menu-localization-font-size);
   }
+
+  /* Utility Bar */
+  .header-utility-bar {
+    font-size: var(--font-size--xs);
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .header-utility-bar__inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-block: var(--padding-2xs);
+    gap: var(--gap-lg);
+  }
+
+  .header-utility-bar__item {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--gap-2xs);
+    color: var(--color-foreground);
+    text-decoration: none;
+  }
+
+  .header-utility-bar__item:hover {
+    opacity: 0.7;
+  }
+
+  .header-utility-bar__text {
+    flex: 1;
+    text-align: center;
+  }
+
+  .header-utility-bar__social {
+    display: flex;
+    align-items: center;
+    gap: var(--gap-sm);
+  }
+
+  .header-utility-bar__social a {
+    color: var(--color-foreground);
+    display: inline-flex;
+  }
+
+  .header-utility-bar__social a:hover {
+    opacity: 0.7;
+  }
+
+  .header-utility-bar__social svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  /* Wishlist icon */
+  .header-actions__wishlist {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .header-actions__wishlist:hover {
+    opacity: 0.7;
+  }
+
+  /* Social icons in header actions */
+  .header-actions__social {
+    display: flex;
+    align-items: center;
+    gap: var(--gap-xs);
+  }
+
+  .header-actions__social a {
+    color: var(--color-foreground);
+    display: inline-flex;
+  }
+
+  .header-actions__social a:hover {
+    opacity: 0.7;
+  }
+
+  .header-actions__social svg {
+    width: 20px;
+    height: 20px;
+  }
 {% endstylesheet %}
 
 {% unless request.design_mode %}
@@ -1680,6 +1873,91 @@
       ],
       "default": "default",
       "visible_if": "{{ section.settings.enable_transparent_header_collection }}"
+    },
+    {
+      "type": "header",
+      "content": "t:content.utility_bar"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_utility_bar",
+      "label": "t:settings.enable_utility_bar",
+      "default": false
+    },
+    {
+      "type": "text",
+      "id": "utility_phone",
+      "label": "t:settings.utility_phone"
+    },
+    {
+      "type": "text",
+      "id": "utility_email",
+      "label": "t:settings.utility_email"
+    },
+    {
+      "type": "textarea",
+      "id": "utility_text",
+      "label": "t:settings.utility_text"
+    },
+    {
+      "type": "color_scheme",
+      "id": "utility_bar_color_scheme",
+      "label": "t:settings.color_scheme",
+      "default": "primary"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_wishlist",
+      "label": "t:settings.show_wishlist",
+      "default": false
+    },
+    {
+      "type": "url",
+      "id": "wishlist_link",
+      "label": "t:settings.wishlist_link"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_social_icons",
+      "label": "t:settings.show_social_icons",
+      "default": false
+    },
+    {
+      "type": "select",
+      "id": "social_position",
+      "label": "t:settings.social_position",
+      "options": [
+        {
+          "value": "utility_bar",
+          "label": "t:options.utility_bar"
+        },
+        {
+          "value": "header_actions",
+          "label": "t:options.header_actions"
+        }
+      ],
+      "default": "utility_bar",
+      "visible_if": "{{ section.settings.show_social_icons }}"
+    },
+    {
+      "type": "header",
+      "content": "t:content.contact_info"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_phone_in_header",
+      "label": "t:settings.show_phone_in_header",
+      "default": false
+    },
+    {
+      "type": "text",
+      "id": "header_phone_number",
+      "label": "t:settings.header_phone_number"
+    },
+    {
+      "type": "text",
+      "id": "header_email",
+      "label": "t:settings.header_email"
     }
   ],
   "presets": []
