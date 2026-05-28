@@ -14,12 +14,28 @@
     data-countdown-enable="{{ section.settings.sab_countdown_enable }}"
     data-countdown-end="{{ section.settings.sab_countdown_end_date }}"
     data-countdown-expired-msg="{{ section.settings.sab_countdown_expired_message | escape }}"
+    data-countdown-style="{{ section.settings.sab_countdown_style }}"
+    data-countdown-hide-expired="{{ section.settings.sab_countdown_hide_when_expired }}"
     data-marquee-speed="{{ section.settings.sab_marquee_speed }}"
   >
     {%- if section.settings.sab_countdown_enable -%}
-      <div class="sab-countdown" aria-live="polite" aria-atomic="true">
+      <announcement-countdown
+        class="sab-countdown sab-countdown--{{ section.settings.sab_countdown_style }}"
+        data-end-date="{{ section.settings.sab_countdown_end_date }}"
+        data-expired-message="{{ section.settings.sab_countdown_expired_message | escape }}"
+        data-separator="{{ section.settings.sab_countdown_separator }}"
+        data-show-labels="{{ section.settings.sab_countdown_show_labels }}"
+        data-hide-when-expired="{{ section.settings.sab_countdown_hide_when_expired }}"
+        data-label-days="{{ 'announcement_bar.countdown_days' | t }}"
+        data-label-hours="{{ 'announcement_bar.countdown_hours' | t }}"
+        data-label-minutes="{{ 'announcement_bar.countdown_minutes' | t }}"
+        data-label-seconds="{{ 'announcement_bar.countdown_seconds' | t }}"
+        data-label-expired="{{ 'announcement_bar.countdown_expired' | t }}"
+        aria-live="polite"
+        aria-atomic="true"
+      >
         <span class="sab-countdown__timer" data-countdown-timer></span>
-      </div>
+      </announcement-countdown>
     {%- endif -%}
 
     <div class="sab-inner">
@@ -233,6 +249,46 @@
       font-size: calc(var(--sab-font-size) - 1px);
       font-weight: 600;
       letter-spacing: 0.05em;
+    }
+
+    #sab-{{ section.id }} .sab-countdown--inline {
+      display: inline-flex;
+      padding: 0 0 0 10px;
+      vertical-align: middle;
+    }
+
+    #sab-{{ section.id }} .sab-countdown--below {
+      display: flex;
+      padding: 4px 10px 2px;
+    }
+
+    #sab-{{ section.id }} .sab-countdown__unit {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+    }
+
+    #sab-{{ section.id }} .sab-countdown__number {
+      font-variant-numeric: tabular-nums;
+      min-width: 1.4em;
+      text-align: center;
+    }
+
+    #sab-{{ section.id }} .sab-countdown__label {
+      font-size: 0.8em;
+      font-weight: 400;
+      opacity: 0.85;
+      text-transform: lowercase;
+    }
+
+    #sab-{{ section.id }} .sab-countdown__separator {
+      margin: 0 2px;
+      opacity: 0.7;
+    }
+
+    #sab-{{ section.id }} .sab-countdown__expired {
+      font-style: italic;
+      opacity: 0.9;
     }
 
     #sab-{{ section.id }} .sab-inner {
@@ -470,9 +526,6 @@
       var dismissedKey = container.getAttribute('data-dismissed-key');
       var autoRotate = container.getAttribute('data-auto-rotate') === 'true';
       var rotateSpeed = parseInt(container.getAttribute('data-rotate-speed'), 10) * 1000;
-      var countdownEnable = container.getAttribute('data-countdown-enable') === 'true';
-      var countdownEnd = container.getAttribute('data-countdown-end');
-      var countdownExpiredMsg = container.getAttribute('data-countdown-expired-msg');
 
       // Session dismiss check
       if (sessionStorage.getItem(dismissedKey) === '1') {
@@ -482,7 +535,6 @@
 
       var currentIndex = 0;
       var timer = null;
-      var countdownInterval = null;
 
       // Get slides based on mode
       var slides, totalSlides, slider, fadeContainer;
@@ -590,7 +642,6 @@
           container.classList.add('sab-hidden');
           sessionStorage.setItem(dismissedKey, '1');
           stopTimer();
-          if (countdownInterval) clearInterval(countdownInterval);
         });
       }
 
@@ -620,51 +671,8 @@
         recalcHeight();
       });
 
-      // Countdown timer
-      if (countdownEnable && countdownEnd) {
-        var timerEl = container.querySelector('[data-countdown-timer]');
-        if (timerEl) {
-          function parseEndDate(dateStr) {
-            if (!dateStr) return null;
-            var parts = dateStr.trim().split(' ');
-            var dateParts = parts[0].split('-');
-            var year = parseInt(dateParts[0], 10);
-            var month = parseInt(dateParts[1], 10) - 1;
-            var day = parseInt(dateParts[2], 10);
-            var hours = 0, minutes = 0;
-            if (parts.length > 1) {
-              var timeParts = parts[1].split(':');
-              hours = parseInt(timeParts[0], 10) || 0;
-              minutes = parseInt(timeParts[1], 10) || 0;
-            }
-            return new Date(Date.UTC(year, month, day, hours, minutes, 0));
-          }
-
-          function updateCountdown() {
-            var endDate = parseEndDate(countdownEnd);
-            if (!endDate) return;
-            var now = new Date();
-            var diff = endDate - now;
-
-            if (diff <= 0) {
-              timerEl.textContent = countdownExpiredMsg || 'Offer has expired';
-              if (countdownInterval) clearInterval(countdownInterval);
-              return;
-            }
-
-            var days = Math.floor(diff / 86400000);
-            var hrs = Math.floor((diff % 86400000) / 3600000);
-            var mins = Math.floor((diff % 3600000) / 60000);
-            var secs = Math.floor((diff % 60000) / 1000);
-
-            var pad = function(n) { return n < 10 ? '0' + n : n; };
-            timerEl.textContent = pad(days) + ':' + pad(hrs) + ':' + pad(mins) + ':' + pad(secs);
-          }
-
-          updateCountdown();
-          countdownInterval = setInterval(updateCountdown, 1000);
-        }
-      }
+      // Countdown timer - handled by announcement-countdown Web Component
+      // The component manages its own interval and DOM updates
 
       // Start auto-rotation
       startTimer();
@@ -697,6 +705,10 @@
       }
     })();
   </script>
+
+  {%- if section.settings.sab_countdown_enable -%}
+    <script src="{{ 'announcement-countdown.js' | asset_url }}" type="module"></script>
+  {%- endif -%}
 {%- endif -%}
 
 {% schema %}
@@ -897,6 +909,34 @@
       "id": "sab_countdown_expired_message",
       "label": "Expired message",
       "default": "Offer has expired"
+    },
+    {
+      "type": "select",
+      "id": "sab_countdown_style",
+      "label": "Countdown display style",
+      "options": [
+        { "value": "below", "label": "Below messages" },
+        { "value": "inline", "label": "Inline with messages" }
+      ],
+      "default": "below"
+    },
+    {
+      "type": "text",
+      "id": "sab_countdown_separator",
+      "label": "Separator between units",
+      "default": ":"
+    },
+    {
+      "type": "checkbox",
+      "id": "sab_countdown_show_labels",
+      "label": "Show time unit labels",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "sab_countdown_hide_when_expired",
+      "label": "Hide bar when expired",
+      "default": false
     },
     {
       "type": "header",
