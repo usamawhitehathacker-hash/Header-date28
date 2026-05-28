@@ -63,8 +63,28 @@
         menu-drawer
         color-{{ block_settings.color_scheme }}
         {% if block_settings.mobile_menu_style == 'fullscreen' %}menu-drawer--fullscreen{% endif %}
+        menu-drawer--{{ block_settings.drawer_position | default: 'left' }}
       "
+      style="--drawer-width: {{ block_settings.drawer_width | default: 320 }}px;"
     >
+      <div class="menu-drawer__header">
+        {% if settings.logo %}
+          <a href="{{ routes.root_url }}" class="menu-drawer__logo">
+            <img
+              src="{{ settings.logo | image_url: width: 200 }}"
+              alt="{{ shop.name | escape }}"
+              class="menu-drawer__logo-image"
+              loading="lazy"
+              width="120"
+              height="auto"
+            >
+          </a>
+        {% else %}
+          <a href="{{ routes.root_url }}" class="menu-drawer__logo">
+            <span class="menu-drawer__logo-text">{{ shop.name }}</span>
+          </a>
+        {% endif %}
+      </div>
       <button
         class="button close-button menu-drawer__close-button"
         type="button"
@@ -75,6 +95,20 @@
           {{- 'icon-close.svg' | inline_asset_content -}}
         </span>
       </button>
+      <div class="menu-drawer__search">
+        <form action="{{ routes.search_url }}" method="get" role="search" class="menu-drawer__search-form">
+          <span class="svg-wrapper menu-drawer__search-icon">
+            {{- 'icon-search.svg' | inline_asset_content -}}
+          </span>
+          <input
+            type="search"
+            name="q"
+            placeholder="{{ 'actions.search' | t }}"
+            class="menu-drawer__search-input"
+            autocomplete="off"
+          >
+        </form>
+      </div>
       <nav
         class="menu-drawer__navigation"
         style="
@@ -564,6 +598,42 @@
           {% endif %}
         </ul>
       </nav>
+      <div class="menu-drawer__footer">
+        <div class="menu-drawer__footer-links">
+          {% if shop.customer_accounts_enabled %}
+            <a href="{{ routes.account_url }}" class="menu-drawer__footer-link">
+              <span class="svg-wrapper">{{ 'icon-account.svg' | inline_asset_content }}</span>
+              <span>{{ 'actions.account' | t }}</span>
+            </a>
+          {% endif %}
+          <a href="{{ routes.cart_url }}" class="menu-drawer__footer-link">
+            <span class="svg-wrapper">{{ 'icon-cart.svg' | inline_asset_content }}</span>
+            <span>{{ 'actions.cart' | t }}</span>
+          </a>
+        </div>
+        <div class="menu-drawer__footer-social">
+          {% if settings.social_instagram_link != blank %}
+            <a href="{{ settings.social_instagram_link }}" class="menu-drawer__social-link" aria-label="Instagram" target="_blank" rel="noopener">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
+            </a>
+          {% endif %}
+          {% if settings.social_facebook_link != blank %}
+            <a href="{{ settings.social_facebook_link }}" class="menu-drawer__social-link" aria-label="Facebook" target="_blank" rel="noopener">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
+            </a>
+          {% endif %}
+          {% if settings.social_twitter_link != blank %}
+            <a href="{{ settings.social_twitter_link }}" class="menu-drawer__social-link" aria-label="Twitter" target="_blank" rel="noopener">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 4l11.733 16h4.267l-11.733-16z"/><path d="M4 20l6.768-6.768M15.232 10.768L20 4"/></svg>
+            </a>
+          {% endif %}
+          {% if settings.social_tiktok_link != blank %}
+            <a href="{{ settings.social_tiktok_link }}" class="menu-drawer__social-link" aria-label="TikTok" target="_blank" rel="noopener">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5"/></svg>
+            </a>
+          {% endif %}
+        </div>
+      </div>
       <div
         class="menu-drawer__utility-links menu-drawer__animated-element"
         style="--menu-drawer-animation-index: {{ linklist.links.size }};"
@@ -1436,6 +1506,171 @@
     to {
       opacity: 1;
       transform: scale(1);
+    }
+  }
+
+  /* Feature 18: Spring animation for drawer */
+  .menu-drawer {
+    transition: transform 0.4s cubic-bezier(0.32, 0.72, 0, 1);
+  }
+
+  /* Feature 19: Staggered drawer item entrance */
+  .menu-open .menu-drawer__animated-element {
+    opacity: 0;
+    animation: drawerItemSlideIn 0.3s ease forwards;
+    animation-delay: calc(var(--menu-drawer-animation-index, 0) * 0.04s);
+  }
+
+  @keyframes drawerItemSlideIn {
+    from {
+      opacity: 0;
+      transform: translateX(-10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateX(0);
+    }
+  }
+
+  /* Feature 20: Logo in drawer */
+  .menu-drawer__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--padding-md) var(--padding-lg);
+    border-bottom: 1px solid rgb(var(--color-foreground-rgb) / 0.08);
+  }
+
+  .menu-drawer__logo {
+    text-decoration: none;
+    color: var(--color-foreground);
+  }
+
+  .menu-drawer__logo-image {
+    max-width: 120px;
+    height: auto;
+    display: block;
+  }
+
+  .menu-drawer__logo-text {
+    font-family: var(--font-heading--family);
+    font-weight: var(--font-heading--weight);
+    font-size: var(--font-size--lg);
+  }
+
+  /* Feature 21: Drawer footer */
+  .menu-drawer__footer {
+    margin-top: auto;
+    padding: var(--padding-lg);
+    border-top: 1px solid rgb(var(--color-foreground-rgb) / 0.08);
+  }
+
+  .menu-drawer__footer-links {
+    display: flex;
+    gap: var(--gap-lg);
+    margin-bottom: var(--padding-md);
+  }
+
+  .menu-drawer__footer-link {
+    display: flex;
+    align-items: center;
+    gap: var(--gap-xs);
+    text-decoration: none;
+    color: var(--color-foreground);
+    font-size: var(--font-size--sm);
+  }
+
+  .menu-drawer__footer-link .svg-wrapper {
+    width: 20px;
+    height: 20px;
+  }
+
+  .menu-drawer__footer-social {
+    display: flex;
+    gap: var(--gap-md);
+  }
+
+  .menu-drawer__social-link {
+    color: var(--color-foreground);
+    opacity: 0.7;
+    transition: opacity 0.2s ease;
+  }
+
+  .menu-drawer__social-link:hover {
+    opacity: 1;
+  }
+
+  /* Feature 22: Drawer width control */
+  .menu-drawer {
+    width: var(--drawer-width, 320px);
+    max-width: 90vw;
+  }
+
+  /* Feature 23: Drawer position */
+  .menu-drawer--right {
+    left: auto;
+    right: 0;
+    transform: translateX(100%);
+  }
+
+  .menu-open .menu-drawer--right {
+    transform: translateX(0);
+  }
+
+  /* Feature 24: Search in drawer */
+  .menu-drawer__search {
+    padding: var(--padding-sm) var(--padding-lg);
+  }
+
+  .menu-drawer__search-form {
+    display: flex;
+    align-items: center;
+    border: 1px solid rgb(var(--color-foreground-rgb) / 0.15);
+    border-radius: var(--style-border-radius-inputs, 8px);
+    padding: var(--padding-xs) var(--padding-sm);
+    gap: var(--gap-xs);
+    transition: border-color 0.2s ease;
+  }
+
+  .menu-drawer__search-form:focus-within {
+    border-color: var(--color-foreground);
+  }
+
+  .menu-drawer__search-icon {
+    width: 18px;
+    height: 18px;
+    opacity: 0.5;
+    flex-shrink: 0;
+  }
+
+  .menu-drawer__search-input {
+    border: none;
+    background: transparent;
+    width: 100%;
+    font-size: var(--font-size--sm);
+    color: var(--color-foreground);
+    outline: none;
+    padding: var(--padding-2xs) 0;
+  }
+
+  .menu-drawer__search-input::placeholder {
+    color: rgb(var(--color-foreground-rgb) / 0.5);
+  }
+
+  /* Feature 25: Overlay fade animation */
+  .menu-drawer-container[open]::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: rgb(0 0 0 / 0.4);
+    opacity: 0;
+    animation: drawerOverlayFadeIn 0.3s ease forwards;
+    z-index: -1;
+  }
+
+  @keyframes drawerOverlayFadeIn {
+    to {
+      opacity: 1;
     }
   }
 {% endstylesheet %}

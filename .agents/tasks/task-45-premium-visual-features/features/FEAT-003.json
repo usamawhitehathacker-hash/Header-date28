@@ -2,7 +2,7 @@
   "id": "FEAT-003",
   "type": "feat",
   "description": "BATCH 3 - Mobile Drawer Premium: Add spring animation, staggered entrance, logo, footer, drawer width/position controls, search bar, and overlay animations to snippets/header-drawer.liquid",
-  "status": "pending",
+  "status": "in_progress",
   "steps": [
     "Read snippets/header-drawer.liquid fully (all 1442 lines) to understand the complete structure",
     "Feature 18 - Spring/elastic open animation: In the existing CSS (either in header-drawer.liquid's stylesheet or _header-menu.liquid), find the .menu-drawer transition and replace/enhance it with cubic-bezier(0.32, 0.72, 0, 1) for a spring-like feel. Add: .menu-drawer { transition: transform 0.4s cubic-bezier(0.32, 0.72, 0, 1); }",
